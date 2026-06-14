@@ -1,0 +1,802 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System.Linq
+@using System.Collections.Generic
+@inherits PanelComponent
+
+@if (IsOpen)
+{
+    <root>
+        <div class="roulette-shell">
+            <div class="roulette-side">
+                <div class="side-title-main">Chips</div>
+
+                <button class="@GetChipButtonClass(100)" onclick="@SetChip100">$100</button>
+                <button class="@GetChipButtonClass(500)" onclick="@SetChip500">$500</button>
+                <button class="@GetChipButtonClass(1000)" onclick="@SetChip1000">$1000</button>
+                <button class="@GetChipButtonClass(2500)" onclick="@SetChip2500">$2500</button>
+                <button class="@GetChipButtonClass(5000)" onclick="@SetChip5000">$5000</button>
+
+                <div class="side-title-small">Last 10</div>
+
+                <div class="last-list">
+                    @foreach (var number in LightRPRoulette.LastNumbers)
+                    {
+                        <div class="last-number @(GetColorClass(number))">@number</div>
+                    }
+                </div>
+
+                <div class="side-total">Total Bet: $@GetTotalBet()</div>
+            </div>
+
+            <div class="roulette">
+                <div class="header">
+                    <div>
+                        <div class="title">Roulette</div>
+                        <div class="subtitle">Pick a chip, then click numbers or outside bets</div>
+                    </div>
+
+                    <div class="balance">Wallet: $@GetMoney()</div>
+                </div>
+
+                <div class="status">@LightRPRoulette.StatusText</div>
+
+                <div class="timer">
+                    @if (LightRPRoulette.IsBusy)
+                    {
+                        <span>Spinning...</span>
+                    }
+                    else
+                    {
+                        <span>Next spin in: @GetTimerText()</span>
+                    }
+                </div>
+
+                <div class="wheel-wrapper">
+                    <div class="wheel-strip @(LightRPRoulette.WheelAnimate ? "spin-animate" : "spin-noanimate")"
+                         style="@GetWheelStyle()">
+                        @foreach (var num in LightRPRoulette.WheelNumbers)
+                        {
+                            <div class="wheel-number @(GetColorClass(num))">@num</div>
+                        }
+                    </div>
+
+                    <div class="selector"></div>
+                </div>
+
+                <div class="bet-grid">
+                    <button class="@GetNumberButtonClass(0)" onclick="@Bet0">0 <span class='@GetChipClass("0")'>@ChipText("0")</span></button>
+                    <button class="@GetNumberButtonClass(1)" onclick="@Bet1">1 <span class='@GetChipClass("1")'>@ChipText("1")</span></button>
+                    <button class="@GetNumberButtonClass(2)" onclick="@Bet2">2 <span class='@GetChipClass("2")'>@ChipText("2")</span></button>
+                    <button class="@GetNumberButtonClass(3)" onclick="@Bet3">3 <span class='@GetChipClass("3")'>@ChipText("3")</span></button>
+                    <button class="@GetNumberButtonClass(4)" onclick="@Bet4">4 <span class='@GetChipClass("4")'>@ChipText("4")</span></button>
+                    <button class="@GetNumberButtonClass(5)" onclick="@Bet5">5 <span class='@GetChipClass("5")'>@ChipText("5")</span></button>
+                    <button class="@GetNumberButtonClass(6)" onclick="@Bet6">6 <span class='@GetChipClass("6")'>@ChipText("6")</span></button>
+                    <button class="@GetNumberButtonClass(7)" onclick="@Bet7">7 <span class='@GetChipClass("7")'>@ChipText("7")</span></button>
+                    <button class="@GetNumberButtonClass(8)" onclick="@Bet8">8 <span class='@GetChipClass("8")'>@ChipText("8")</span></button>
+                    <button class="@GetNumberButtonClass(9)" onclick="@Bet9">9 <span class='@GetChipClass("9")'>@ChipText("9")</span></button>
+                    <button class="@GetNumberButtonClass(10)" onclick="@Bet10">10 <span class='@GetChipClass("10")'>@ChipText("10")</span></button>
+                    <button class="@GetNumberButtonClass(11)" onclick="@Bet11">11 <span class='@GetChipClass("11")'>@ChipText("11")</span></button>
+                    <button class="@GetNumberButtonClass(12)" onclick="@Bet12">12 <span class='@GetChipClass("12")'>@ChipText("12")</span></button>
+                    <button class="@GetNumberButtonClass(13)" onclick="@Bet13">13 <span class='@GetChipClass("13")'>@ChipText("13")</span></button>
+                    <button class="@GetNumberButtonClass(14)" onclick="@Bet14">14 <span class='@GetChipClass("14")'>@ChipText("14")</span></button>
+                    <button class="@GetNumberButtonClass(15)" onclick="@Bet15">15 <span class='@GetChipClass("15")'>@ChipText("15")</span></button>
+                    <button class="@GetNumberButtonClass(16)" onclick="@Bet16">16 <span class='@GetChipClass("16")'>@ChipText("16")</span></button>
+                    <button class="@GetNumberButtonClass(17)" onclick="@Bet17">17 <span class='@GetChipClass("17")'>@ChipText("17")</span></button>
+                    <button class="@GetNumberButtonClass(18)" onclick="@Bet18">18 <span class='@GetChipClass("18")'>@ChipText("18")</span></button>
+                    <button class="@GetNumberButtonClass(19)" onclick="@Bet19">19 <span class='@GetChipClass("19")'>@ChipText("19")</span></button>
+                    <button class="@GetNumberButtonClass(20)" onclick="@Bet20">20 <span class='@GetChipClass("20")'>@ChipText("20")</span></button>
+                    <button class="@GetNumberButtonClass(21)" onclick="@Bet21">21 <span class='@GetChipClass("21")'>@ChipText("21")</span></button>
+                    <button class="@GetNumberButtonClass(22)" onclick="@Bet22">22 <span class='@GetChipClass("22")'>@ChipText("22")</span></button>
+                    <button class="@GetNumberButtonClass(23)" onclick="@Bet23">23 <span class='@GetChipClass("23")'>@ChipText("23")</span></button>
+                    <button class="@GetNumberButtonClass(24)" onclick="@Bet24">24 <span class='@GetChipClass("24")'>@ChipText("24")</span></button>
+                    <button class="@GetNumberButtonClass(25)" onclick="@Bet25">25 <span class='@GetChipClass("25")'>@ChipText("25")</span></button>
+                    <button class="@GetNumberButtonClass(26)" onclick="@Bet26">26 <span class='@GetChipClass("26")'>@ChipText("26")</span></button>
+                    <button class="@GetNumberButtonClass(27)" onclick="@Bet27">27 <span class='@GetChipClass("27")'>@ChipText("27")</span></button>
+                    <button class="@GetNumberButtonClass(28)" onclick="@Bet28">28 <span class='@GetChipClass("28")'>@ChipText("28")</span></button>
+                    <button class="@GetNumberButtonClass(29)" onclick="@Bet29">29 <span class='@GetChipClass("29")'>@ChipText("29")</span></button>
+                    <button class="@GetNumberButtonClass(30)" onclick="@Bet30">30 <span class='@GetChipClass("30")'>@ChipText("30")</span></button>
+                    <button class="@GetNumberButtonClass(31)" onclick="@Bet31">31 <span class='@GetChipClass("31")'>@ChipText("31")</span></button>
+                    <button class="@GetNumberButtonClass(32)" onclick="@Bet32">32 <span class='@GetChipClass("32")'>@ChipText("32")</span></button>
+                    <button class="@GetNumberButtonClass(33)" onclick="@Bet33">33 <span class='@GetChipClass("33")'>@ChipText("33")</span></button>
+                    <button class="@GetNumberButtonClass(34)" onclick="@Bet34">34 <span class='@GetChipClass("34")'>@ChipText("34")</span></button>
+                    <button class="@GetNumberButtonClass(35)" onclick="@Bet35">35 <span class='@GetChipClass("35")'>@ChipText("35")</span></button>
+                    <button class="@GetNumberButtonClass(36)" onclick="@Bet36">36 <span class='@GetChipClass("36")'>@ChipText("36")</span></button>
+                </div>
+
+                <div class="outside">
+                    <button class="@GetOutsideClass("red")" onclick="@BetRed">RED <span class='@GetChipClass("red")'>@ChipText("red")</span></button>
+                    <button class="@GetOutsideClass("black")" onclick="@BetBlack">BLACK <span class='@GetChipClass("black")'>@ChipText("black")</span></button>
+                    <button class="@GetOutsideClass("even")" onclick="@BetEven">EVEN <span class='@GetChipClass("even")'>@ChipText("even")</span></button>
+                    <button class="@GetOutsideClass("odd")" onclick="@BetOdd">ODD <span class='@GetChipClass("odd")'>@ChipText("odd")</span></button>
+                </div>
+
+                <div class="controls-bottom">
+                    <button class="clear" onclick="@Clear">CLEAR CHIPS</button>
+                </div>
+            </div>
+        </div>
+    </root>
+}
+
+<style>
+    LightRPRouletteMenu {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        font-family: Helvetica;
+    }
+
+        LightRPRouletteMenu root {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: all;
+        }
+
+    .roulette-shell {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1280px;
+        height: 860px;
+        transform: translate(-640px, -430px);
+        display: flex;
+        gap: 14px;
+        color: white;
+        pointer-events: all;
+    }
+
+    .roulette-side {
+        width: 190px;
+        height: 860px;
+        background-color: rgba(14,14,16,0.88);
+        border-radius: 18px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 0 35px rgba(0,0,0,0.75);
+    }
+
+    .side-title-main {
+        font-size: 32px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .side-title-small {
+        font-size: 22px;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .chip-button {
+        height: 58px;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 21px;
+        font-weight: bold;
+        pointer-events: all;
+        border: 2px solid rgba(255,255,255,0.12);
+        background-color: rgba(20,20,24,0.96);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        .chip-button:hover {
+            background-color: rgba(42,42,48,0.96);
+        }
+
+        .chip-button.selected-chip {
+            border: 3px solid white;
+            box-shadow: 0 0 22px rgba(255,255,255,0.3);
+            transform: scale(1.04);
+            background-color: rgba(42,42,48,0.96);
+        }
+
+    .last-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+    }
+
+    .last-number {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        font-weight: bold;
+    }
+
+    .side-total {
+        margin-top: auto;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+        background-color: rgba(25,25,30,0.92);
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .roulette {
+        flex: 1;
+        height: 860px;
+        background-color: rgba(14,14,16,0.88);
+        border-radius: 18px;
+        padding: 30px;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 0 44px rgba(0,0,0,0.85);
+        border: 1px solid rgba(255,255,255,0.12);
+        pointer-events: all;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .title {
+        font-size: 48px;
+        font-weight: bold;
+    }
+
+    .subtitle {
+        font-size: 18px;
+        color: rgba(255,255,255,0.65);
+        margin-top: 2px;
+    }
+
+    .balance {
+        font-size: 28px;
+        font-weight: bold;
+        background-color: rgba(25,25,30,0.92);
+        border-radius: 12px;
+        padding: 12px 18px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .status {
+        background-color: rgba(25,25,30,0.94);
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 22px;
+        font-weight: bold;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .timer {
+        height: 40px;
+        background-color: rgba(20,20,24,0.72);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: bold;
+        color: rgba(255,255,255,0.85);
+    }
+
+    .wheel-wrapper {
+        position: relative;
+        width: 100%;
+        height: 110px;
+        overflow: hidden;
+        border-radius: 12px;
+        background-color: rgba(20,20,24,0.86);
+        border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .wheel-strip {
+        position: absolute;
+        left: 50%;
+        top: 10px;
+        width: 40000px;
+        min-width: 40000px;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 10px;
+        transition: none;
+    }
+
+        .wheel-strip.spin-noanimate {
+            transition: none;
+        }
+
+        .wheel-strip.spin-animate {
+            transition: transform 6s ease-out;
+        }
+
+    .wheel-number {
+        width: 110px;
+        height: 88px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 38px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .selector {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 6px;
+        height: 100%;
+        background-color: white;
+        transform: translateX(-3px);
+        box-shadow: 0 0 18px rgba(255,255,255,0.65);
+    }
+
+    .bet-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        width: 100%;
+        background-color: rgba(20,20,24,0.86);
+        border-radius: 14px;
+        padding: 12px;
+        border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .number {
+        width: 47px;
+        height: 47px;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        pointer-events: all;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        .number:hover {
+            border: 2px solid rgba(255,255,255,0.45);
+        }
+
+    .red {
+        background-color: rgba(150,40,40,0.95);
+    }
+
+    .black {
+        background-color: rgba(20,20,22,0.98);
+    }
+
+    .green {
+        background-color: rgba(20,120,45,0.95);
+    }
+
+    .selected {
+        border: 3px solid white;
+        box-shadow: 0 0 16px rgba(255,255,255,0.35);
+        transform: scale(1.06);
+    }
+
+    .chip-label {
+        position: absolute;
+        right: -5px;
+        top: -7px;
+        min-width: 30px;
+        height: 22px;
+        border-radius: 11px;
+        font-size: 11px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        border: 1px solid white;
+        background-color: rgba(20,20,24,0.98);
+    }
+
+        .chip-label.empty {
+            display: none;
+        }
+
+    .outside {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .outside-button {
+        flex: 1;
+        height: 62px;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 23px;
+        font-weight: bold;
+        pointer-events: all;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        .outside-button:hover {
+            border: 2px solid rgba(255,255,255,0.45);
+        }
+
+    .outside-red {
+        background-color: rgba(150,40,40,0.95);
+    }
+
+        .outside-red:hover {
+            background-color: rgba(170,45,45,0.95);
+        }
+
+    .outside-black {
+        background-color: rgba(20,20,22,0.98);
+    }
+
+        .outside-black:hover {
+            background-color: rgba(42,42,48,0.98);
+        }
+
+    .controls-bottom {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .clear {
+        flex: 1;
+        height: 58px;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 23px;
+        font-weight: bold;
+        pointer-events: all;
+        background-color: rgba(150,40,40,0.95);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        .clear:hover {
+            background-color: rgba(170,45,45,0.95);
+            border: 2px solid rgba(255,255,255,0.35);
+        }
+</style>
+
+@code {
+    bool IsOpen;
+    LightRPData Data;
+
+    public static bool IsRouletteOpen { get; private set; }
+    int LastCloseRequestSerial;
+    int LastCasinoSwitchSerial;
+
+    Dictionary<string, int> Selected = new();
+
+    int SelectedChip = 100;
+    bool WasBusy;
+
+    string GetWheelStyle()
+    {
+        var itemWidth = 120.0f;
+        var halfItem = 55.0f;
+        var x = -halfItem - (LightRPRoulette.WheelOffset * itemWidth);
+
+        return $"transform: translateX({x}px);";
+    }
+
+    protected override void OnUpdate()
+    {
+        var localSteamId = Connection.Local?.SteamId.ToString();
+
+        Data = Scene.GetAllComponents<LightRPData>()
+            .FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+        if (IsOpen && LightRPUiCloseRequest.CurrentSerial != LastCloseRequestSerial)
+        {
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen && LightRPCasinoOpenRequest.CurrentSerial != LastCasinoSwitchSerial)
+        {
+            LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+
+            if (LightRPCasinoOpenRequest.LastRequestedGame != LightRPCasinoGame.Roulette)
+            {
+                CloseFromTab();
+                StateHasChanged();
+                return;
+            }
+        }
+
+        if (LightRPCasinoOpenRequest.ConsumeOpenRequest(LightRPCasinoGame.Roulette))
+        {
+            OpenFromInteraction();
+            StateHasChanged();
+            return;
+        }
+
+        IsRouletteOpen = IsOpen;
+
+        if (IsOpen && ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame.Roulette))
+        {
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen)
+        {
+            Mouse.Visibility = MouseVisibility.Visible;
+            Input.AnalogLook = Angles.Zero;
+
+            if (WasBusy && !LightRPRoulette.IsBusy)
+            {
+
+                Selected.Clear();
+            }
+
+            WasBusy = LightRPRoulette.IsBusy;
+        }
+
+        StateHasChanged();
+    }
+
+    bool ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame gameType)
+    {
+        return !LightRPCasinoPromptSystem.IsNearGame(gameType);
+    }
+
+    void Toggle()
+    {
+        IsOpen = !IsOpen;
+        IsRouletteOpen = IsOpen;
+
+        if (IsOpen)
+        {
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+            LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+
+            Selected.Clear();
+            WasBusy = LightRPRoulette.IsBusy;
+            Mouse.Visibility = MouseVisibility.Visible;
+        }
+    }
+
+    void OpenFromInteraction()
+    {
+        if (IsOpen)
+            return;
+
+        IsOpen = true;
+        IsRouletteOpen = true;
+        LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+        LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+
+        Selected.Clear();
+        WasBusy = LightRPRoulette.IsBusy;
+        Mouse.Visibility = MouseVisibility.Visible;
+    }
+
+    void SetChip100() => SetChip(100);
+    void SetChip500() => SetChip(500);
+    void SetChip1000() => SetChip(1000);
+    void SetChip2500() => SetChip(2500);
+    void SetChip5000() => SetChip(5000);
+
+    void SetChip(int amount)
+    {
+        if (LightRPRoulette.IsBusy)
+            return;
+
+        SelectedChip = amount;
+        StateHasChanged();
+    }
+
+    void CloseFromTab()
+    {
+        IsOpen = false;
+        IsRouletteOpen = false;
+
+        if (!LightRPMenu.IsLightRPMenuOpen &&
+            !LightRPBlackjackMenu.IsBlackjackOpen &&
+            !LightRPBaccaratMenu.IsBaccaratOpen &&
+            !LightRPRouletteMenu.IsRouletteOpen &&
+            !LightRPChatbox.IsChatOpen())
+        {
+            Mouse.Visibility = MouseVisibility.Hidden;
+        }
+    }
+
+    string GetChipButtonClass(int amount)
+    {
+        var result = "chip-button";
+
+        if (SelectedChip == amount)
+            result += " selected-chip";
+
+        return result;
+    }
+
+    void PlaceBet(string key)
+    {
+        if (LightRPRoulette.IsBusy || Data == null)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPRoulette>().FirstOrDefault();
+        if (manager == null)
+            return;
+
+        if (Selected.ContainsKey(key))
+            Selected.Remove(key);
+        else
+            Selected[key] = SelectedChip;
+
+        manager.PlaceBet(Data.SteamId, key, SelectedChip);
+        StateHasChanged();
+    }
+
+    string ChipText(string key)
+    {
+        if (!Selected.TryGetValue(key, out var value))
+            return "";
+
+        return value switch
+        {
+            100 => "100",
+            500 => "500",
+            1000 => "1K",
+            2500 => "2.5K",
+            5000 => "5K",
+            _ => value.ToString()
+        };
+    }
+
+    string GetChipClass(string key)
+    {
+        if (!Selected.ContainsKey(key))
+            return "chip-label empty";
+
+        return "chip-label";
+    }
+
+    void Bet0() => PlaceBet("0");
+    void Bet1() => PlaceBet("1");
+    void Bet2() => PlaceBet("2");
+    void Bet3() => PlaceBet("3");
+    void Bet4() => PlaceBet("4");
+    void Bet5() => PlaceBet("5");
+    void Bet6() => PlaceBet("6");
+    void Bet7() => PlaceBet("7");
+    void Bet8() => PlaceBet("8");
+    void Bet9() => PlaceBet("9");
+    void Bet10() => PlaceBet("10");
+    void Bet11() => PlaceBet("11");
+    void Bet12() => PlaceBet("12");
+    void Bet13() => PlaceBet("13");
+    void Bet14() => PlaceBet("14");
+    void Bet15() => PlaceBet("15");
+    void Bet16() => PlaceBet("16");
+    void Bet17() => PlaceBet("17");
+    void Bet18() => PlaceBet("18");
+    void Bet19() => PlaceBet("19");
+    void Bet20() => PlaceBet("20");
+    void Bet21() => PlaceBet("21");
+    void Bet22() => PlaceBet("22");
+    void Bet23() => PlaceBet("23");
+    void Bet24() => PlaceBet("24");
+    void Bet25() => PlaceBet("25");
+    void Bet26() => PlaceBet("26");
+    void Bet27() => PlaceBet("27");
+    void Bet28() => PlaceBet("28");
+    void Bet29() => PlaceBet("29");
+    void Bet30() => PlaceBet("30");
+    void Bet31() => PlaceBet("31");
+    void Bet32() => PlaceBet("32");
+    void Bet33() => PlaceBet("33");
+    void Bet34() => PlaceBet("34");
+    void Bet35() => PlaceBet("35");
+    void Bet36() => PlaceBet("36");
+
+    void BetRed() => PlaceBet("red");
+    void BetBlack() => PlaceBet("black");
+    void BetEven() => PlaceBet("even");
+    void BetOdd() => PlaceBet("odd");
+
+    string GetNumberButtonClass(int number)
+    {
+        var key = number.ToString();
+        var result = $"number {GetColorClass(number)}";
+
+        if (Selected.ContainsKey(key))
+            result += " selected";
+
+        return result;
+    }
+
+    string GetOutsideClass(string id)
+    {
+        var result = "outside-button ";
+
+        if (id == "red")
+            result += "outside-red";
+        else
+            result += "outside-black";
+
+        if (Selected.ContainsKey(id))
+            result += " selected";
+
+        return result;
+    }
+
+    void Clear()
+    {
+        if (LightRPRoulette.IsBusy || Data == null)
+            return;
+
+        Selected.Clear();
+
+        var manager = Scene.GetAllComponents<LightRPRoulette>().FirstOrDefault();
+        manager?.ClearBets(Data.SteamId);
+
+        StateHasChanged();
+    }
+
+    int GetTotalBet()
+    {
+        return Selected.Values.Sum();
+    }
+
+    int GetMoney()
+    {
+        return Data?.Money ?? 0;
+    }
+
+    string GetTimerText()
+    {
+        var seconds = MathF.Ceiling(LightRPRoulette.RoundTimeLeft);
+        return $"{seconds:0}s";
+    }
+
+    string GetColorClass(int number)
+    {
+        if (number == 0)
+            return "green";
+
+        int[] red =
+        {
+            1,3,5,7,9,12,14,16,18,
+            19,21,23,25,27,30,32,34,36
+        };
+
+        return red.Contains(number) ? "red" : "black";
+    }
+}

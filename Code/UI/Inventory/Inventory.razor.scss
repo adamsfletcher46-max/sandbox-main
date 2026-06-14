@@ -1,0 +1,55 @@
+@import "/UI/Theme.scss";
+
+Inventory {
+    position: absolute;
+    bottom: 34px;
+    left: 0;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    color: #39ff55;
+    gap: 8px;
+    z-index: 1050;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    opacity: 1;
+    transform: translateY( 0px );
+
+    &.hidden {
+        opacity: 0;
+        transform: translateY( 26px );
+    }
+
+    &.visible {
+        opacity: 1;
+        transform: translateY( 0px );
+    }
+
+    &.spawnmenu-open {
+        opacity: 0.92;
+        transform: translateY( 0px );
+
+        HotbarPresetsButton {
+            opacity: 1;
+        }
+
+        InventorySlot .index {
+            opacity: 0.65;
+        }
+    }
+}
+
+Inventory root {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 18px;
+    border: 1px solid rgba( 255, 255, 255, 0.12 );
+    background-color: rgba( 8, 11, 18, 0.76 );
+    backdrop-filter: blur( 16px );
+    box-shadow: 0 14px 40px rgba( 0, 0, 0, 0.38 );
+}

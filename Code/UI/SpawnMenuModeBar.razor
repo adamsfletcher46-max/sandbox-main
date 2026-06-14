@@ -1,0 +1,65 @@
+@using Sandbox;
+@using Sandbox.UI;
+@using System.Collections.Generic;
+@using System.Linq;
+@namespace Sandbox
+@inherits Panel
+
+<root>
+    <div class="menu-segmented-group">
+        @{
+            var activeMode = SpawnMenuHost.GetActiveMode();
+
+            foreach (var mode in Game.TypeLibrary.GetTypesWithAttribute<SpawnMenuHost.SpawnMenuMode>()
+            .Where(mode => IsAllowedTab(mode.Type))
+            .OrderBy(x => x.Type.Order))
+            {
+                if (!mode.Attribute.CheckCondition()) continue;
+
+                var activeClass = mode.Type.TargetType == activeMode?.GetType() ? "active" : "";
+
+                <div class="menu-mode-button @activeClass" @onclick="@( () => SpawnMenuHost.SwitchMode( mode.Type.Name ) )">
+                    <div class="icon">@mode.Type.Icon</div>
+                    <div class="title">@CleanTitle(mode.Type.Title)</div>
+                </div>
+            }
+        }
+    </div>
+</root>
+
+@code
+{
+    static readonly HashSet<string> AllowedTabs = new()
+    {
+        "#spawnmenu.tab.props",
+        "Props",
+        "SpawnMenu"
+    };
+
+    bool IsAllowedTab(TypeDescription type)
+    {
+        return AllowedTabs.Contains(type.Title)
+            || AllowedTabs.Contains(type.Name)
+            || AllowedTabs.Contains(type.ClassName)
+            || AllowedTabs.Contains(type.TargetType.Name);
+    }
+
+    string CleanTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return "";
+
+        return title
+            .Replace("#spawnmenu.tab.", "")
+            .Replace("#", "")
+            .Replace("_", " ");
+    }
+
+    protected override int BuildHash()
+    {
+        return HashCode.Combine(
+            SpawnMenuHost.GetActiveMode(),
+            Game.TypeLibrary.GetTypesWithAttribute<SpawnMenuHost.SpawnMenuMode>().Count()
+        );
+    }
+}

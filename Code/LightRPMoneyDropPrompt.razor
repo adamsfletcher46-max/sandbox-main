@@ -1,0 +1,91 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@inherits PanelComponent
+
+@if (Drop != null && !Drop.PickedUp)
+{
+    <root>
+        <div class="money-drop-card">
+            <div class="money-drop-title">Dropped Money</div>
+            <div class="money-drop-amount">@Drop.GetAmountText()</div>
+            <div class="money-drop-hint">Press E to pick up</div>
+        </div>
+    </root>
+}
+
+<style>
+    LightRPMoneyDropPrompt {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+        LightRPMoneyDropPrompt root {
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        LightRPMoneyDropPrompt .money-drop-card {
+            width: 100%;
+            height: 100%;
+            border-radius: 18px;
+            background-color: rgba(7, 10, 16, 0.86);
+            border: 2px solid rgba(65, 255, 95, 0.78);
+            box-shadow: 0 0 28px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: white;
+        }
+
+        LightRPMoneyDropPrompt .money-drop-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.88);
+            text-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
+            white-space: nowrap;
+        }
+
+        LightRPMoneyDropPrompt .money-drop-amount {
+            font-size: 76px;
+            font-weight: 900;
+            color: #44ff44;
+            text-shadow: 0 0 18px rgba(0, 0, 0, 0.95);
+            white-space: nowrap;
+        }
+
+        LightRPMoneyDropPrompt .money-drop-hint {
+            font-size: 34px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 14px rgba(0, 0, 0, 0.95);
+            white-space: nowrap;
+        }
+</style>
+
+@code
+{
+    [Property]
+    public LightRPMoneyDrop Drop { get; set; }
+
+    protected override int BuildHash()
+    {
+        var hash = new HashCode();
+
+        hash.Add(Drop?.Amount ?? 0);
+        hash.Add(Drop?.PickedUp ?? false);
+
+        return hash.ToHashCode();
+    }
+
+    protected override void OnUpdate()
+    {
+        StateHasChanged();
+    }
+}

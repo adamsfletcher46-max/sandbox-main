@@ -1,0 +1,295 @@
+@import "/UI/Theme.scss";
+
+SpawnMenu {
+    width: 100%;
+    height: 100%;
+    color: white;
+    justify-content: center;
+    font-family: $body-font;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 1000;
+}
+
+SpawnMenu .container {
+    width: 100%;
+    height: 100%;
+    max-width: 1760px;
+    padding: 92px 56px 56px 56px;
+    gap: 18px;
+}
+
+SpawnMenu .container .spawnmenuleft {
+    transform: translateX( -80px );
+    transition: all 0.2s ease-in;
+}
+
+SpawnMenu .container .spawnmenuright {
+    transform: translateX( 80px );
+    transition: all 0.2s ease-in;
+}
+
+SpawnMenuHost.open SpawnMenu {
+    .container .spawnmenuleft {
+        transform: translateX( 0px );
+        transition: all 0.1s ease-out;
+    }
+
+    .container .spawnmenuright {
+        transform: translateX( 0px );
+        transition: all 0.1s ease-out;
+    }
+}
+
+.container .spawnmenuleft {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.container .spawnmenuright {
+    width: 620px;
+    flex-shrink: 0;
+    flex-grow: 0;
+}
+
+.container > .spawnmenuleft,
+.container > .spawnmenuright {
+    flex-direction: column;
+}
+
+.qmenu-title-row {
+    height: 74px;
+    padding: 18px 22px;
+    border-radius: 18px 18px 0 0;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-bottom: 0;
+    background-color: rgba(8, 11, 18, 0.78);
+    backdrop-filter: blur(16px);
+}
+
+.qmenu-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    line-height: 30px;
+}
+
+.qmenu-subtitle {
+    margin-top: 5px;
+    font-size: 13px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.62);
+}
+
+.container > .spawnmenuleft > .body,
+.container > .spawnmenuright > .body {
+    border-radius: 0 0 18px 18px;
+    flex-grow: 1;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-top: 0;
+    background-color: rgba(8, 11, 18, 0.82);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+}
+
+.tabs {
+    height: 46px;
+    font-size: 14px;
+    color: white;
+    font-weight: 850;
+    font-family: $subtitle-font;
+    z-index: 10;
+    flex-shrink: 0;
+    padding: 0 12px;
+    gap: 8px;
+    background-color: rgba(8, 11, 18, 0.78);
+    border-left: 1px solid rgba(255,255,255,0.12);
+    border-right: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(16px);
+}
+
+.tabs > * {
+    margin-top: 6px;
+    height: 34px;
+    padding: 0 15px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.68);
+    border-radius: 10px;
+    background-color: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    gap: 7px;
+    align-items: center;
+    transition: all 0.1s ease;
+}
+
+.tabs > *:hover {
+    color: white;
+    background-color: rgba(255,255,255,0.10);
+    border-color: rgba(255,255,255,0.16);
+    sound-in: ui.hover;
+}
+
+.tabs > *:active {
+    color: white;
+    sound-in: ui.select;
+}
+
+.tabs > *.active {
+    opacity: 1;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(90deg, rgba(67, 73, 255, 0.92), rgba(104, 75, 240, 0.82));
+    border-color: rgba(255,255,255,0.22);
+    pointer-events: none;
+}
+
+.container > .spawnmenuleft > .body > *,
+.container > .spawnmenuright > .body > * {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+}
+
+.container > .spawnmenuleft > .body > .hidden,
+.container > .spawnmenuright > .body > .hidden {
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.1s linear;
+    transform: translateY( 20px );
+}
+
+.container > .spawnmenuleft > .body > .active,
+.container > .spawnmenuright > .body > .active {
+    opacity: 1;
+    transition: all 0.1s linear;
+    transform: translateY( 0px );
+}
+
+.menuinner {
+    background-color: rgba(10, 13, 22, 0.64);
+    border-radius: 14px;
+
+    h1, h2 {
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        opacity: 0.55;
+        font-weight: 900;
+        padding: 8px 4px 2px 4px;
+    }
+}
+
+.spawnmenuright .body {
+    .tab {
+        flex-grow: 1;
+        flex-direction: row;
+
+        > .left {
+            flex-grow: 0;
+            flex-shrink: 0;
+            flex-direction: column;
+            width: 190px;
+            padding: 10px;
+
+            .list {
+                flex-direction: column;
+                background-color: rgba(255,255,255,0.04);
+                padding: 0.5rem;
+                border-radius: 12px;
+                height: 100%;
+                border: 1px solid rgba(255,255,255,0.08);
+            }
+        }
+
+        > .body {
+            flex-direction: column;
+            flex-grow: 1;
+            padding: 10px;
+            margin: 10px;
+            overflow-x: hidden;
+            overflow-y: scroll;
+        }
+
+        ControlSheet .body {
+            padding: 0;
+            margin: 0;
+        }
+
+        ControlSheet .controlgroup {
+            padding: 0;
+
+            > .body {
+                padding: 0;
+            }
+        }
+
+        ControlSheetGroup {
+            > .body {
+                padding: 0;
+                margin: 0;
+                gap: 4px;
+            }
+        }
+
+        .page {
+            gap: 4px;
+        }
+
+        controlsheetrow, .control-row {
+            width: 100%;
+            background-color: rgba(255,255,255,0.055);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 9px;
+            border-radius: 10px;
+            max-height: auto;
+            gap: 4px;
+
+            &:hover {
+                background-color: rgba(255,255,255,0.09);
+                border-color: rgba(255,255,255,0.14);
+
+                > .left {
+                    color: #fff;
+                }
+            }
+
+            > .left {
+                width: 150px;
+                overflow: hidden;
+                flex-shrink: 0;
+                gap: 4px;
+            }
+
+            > .right, > .left {
+                flex-shrink: 0;
+            }
+        }
+    }
+}
+
+VirtualGrid {
+    width: 100%;
+    height: 100%;
+    gap: 8px;
+    padding: 10px;
+
+    .cell {
+        background-color: rgba(255,255,255,0.045);
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+        cursor: pointer;
+        transition: all 0.1s ease;
+
+        &:hover {
+            background-color: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.18);
+        }
+
+        &:active {
+            background-color: rgba(67, 73, 255, 0.32);
+            padding: 2px;
+        }
+    }
+}

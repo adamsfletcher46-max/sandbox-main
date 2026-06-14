@@ -1,0 +1,63 @@
+.wire-tooltip {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	margin-left: 22px;
+	margin-top: 18px;
+	min-width: 220px;
+	max-width: 320px;
+	padding: 8px 10px;
+	background-color: rgba(7, 8, 14, 0.94);
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 7px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+	font-family: Poppins;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.wire-text {
+	flex-direction: column;
+	gap: 3px;
+}
+
+.wire-title {
+	font-size: 13px;
+	font-weight: 700;
+	color: white;
+	white-space: nowrap;
+}
+
+.wire-section {
+	flex-direction: row;
+	align-items: center;
+	gap: 5px;
+	flex-wrap: wrap;
+}
+
+.wire-label {
+	font-size: 11px;
+	font-weight: 700;
+	color: rgba(255, 255, 255, 0.75);
+}
+
+.wire-value {
+	font-size: 11px;
+	font-weight: 600;
+	color: rgba(120, 255, 135, 0.95);
+}
+
+.wire-key {
+	min-width: 42px;
+	height: 28px;
+	padding: 0 8px;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	background-color: rgb(68, 73, 238);
+	color: white;
+	font-size: 10px;
+	font-weight: 800;
+}

@@ -1,0 +1,310 @@
+LightRPChatbox {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	font-family: Helvetica;
+}
+
+LightRPChatbox root {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+LightRPChatbox .chat-wrapper {
+	position: absolute;
+	left: 24px;
+	bottom: 190px;
+	width: 560px;
+	flex-direction: column;
+	gap: 8px;
+	opacity: 1;
+}
+
+LightRPChatbox .chat-wrapper.open {
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-wrapper.faded {
+	opacity: 0;
+	pointer-events: none;
+}
+
+LightRPChatbox .chat-history {
+	width: 560px;
+	max-height: 280px;
+	overflow-y: scroll;
+	overflow-x: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 6px;
+	padding-right: 6px;
+}
+
+LightRPChatbox .chat-message {
+	background-color: rgba(0, 0, 0, 0.68);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 7px;
+	padding: 9px 11px;
+	font-size: 17px;
+	font-weight: normal;
+	color: white;
+	flex-shrink: 0;
+}
+
+LightRPChatbox .chat-message.coinflip-message {
+	background-color: rgba(28, 20, 4, 0.84);
+	border: 1px solid rgba(255, 196, 48, 0.38);
+	box-shadow: 0 0 12px rgba(255, 196, 48, 0.10);
+}
+
+LightRPChatbox .chat-ooc {
+	color: #ff6666;
+	font-weight: 600;
+	text-shadow: none;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-coinflip {
+	color: #ffc430;
+	font-weight: bold;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-name {
+	color: #ffffff;
+	font-weight: 600;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-text {
+	color: rgba(255, 255, 255, 0.9);
+	font-weight: normal;
+}
+
+LightRPChatbox .chat-text.coinflip-text {
+	color: #ffd36a;
+	font-weight: bold;
+}
+
+LightRPChatbox .chat-input-panel {
+	width: 560px;
+	height: 50px;
+	display: flex;
+	align-items: center;
+	background-color: rgba(12, 12, 14, 0.97);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 8px;
+	padding: 7px;
+	box-shadow: 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+LightRPChatbox .chat-mode {
+	width: 84px;
+	height: 34px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	font-size: 15px;
+	font-weight: bold;
+	margin-right: 10px;
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-prefix {
+	display: inline-flex;
+	align-items: center;
+	white-space: nowrap;
+	flex-shrink: 0;
+	margin-right: 8px;
+}
+
+LightRPChatbox .chat-mode.local {
+	background-color: rgba(68, 255, 68, 0.16);
+	color: #44ff44;
+	border: 1px solid rgba(68, 255, 68, 0.35);
+}
+
+LightRPChatbox .chat-mode.ooc {
+	background-color: rgba(255, 68, 68, 0.16);
+	color: #ff4444;
+	border: 1px solid rgba(255, 68, 68, 0.35);
+}
+
+LightRPChatbox .chat-input {
+	flex: 1;
+	height: 36px;
+	background-color: transparent;
+	border: 0;
+	color: white;
+	font-size: 17px;
+	font-weight: bold;
+}
+
+
+LightRPChatbox .chat-message {
+	line-height: 22px;
+}
+
+LightRPChatbox .chat-avatar-inline {
+	width: 22px;
+	height: 22px;
+	min-width: 22px;
+	position: relative;
+	top: 3px;
+	margin-left: 5px;
+	margin-right: 6px;
+	border-radius: 4px;
+	background-size: cover;
+	background-position: center;
+	background-color: rgba(255, 255, 255, 0.10);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+}
+
+LightRPChatbox .chat-text {
+	line-height: 22px;
+	word-break: break-word;
+}
+
+
+LightRPChatbox .chat-staff {
+	color: #d8b24a;
+	font-weight: 600;
+	text-shadow: none;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-mode.staff {
+	background-color: rgba(255, 190, 40, 0.22);
+	border: 1px solid rgba(255, 210, 80, 0.42);
+	color: #ffd34d;
+}
+
+LightRPChatbox .chat-message.staff-message {
+	border-color: rgba(216, 178, 74, 0.24);
+	background-color: rgba(38, 25, 3, 0.56);
+	box-shadow: 0 0 8px rgba(216, 178, 74, 0.06);
+}
+
+
+LightRPChatbox .chat-message.ooc-message {
+	border-color: rgba(255, 90, 90, 0.24);
+	background-color: rgba(42, 8, 8, 0.56);
+	box-shadow: 0 0 8px rgba(255, 90, 90, 0.06);
+}
+
+LightRPChatbox .chat-toolbar {
+	width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-filter-row {
+	width: 560px;
+	display: flex;
+	gap: 6px;
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-filter {
+	height: 28px;
+	padding-left: 10px;
+	padding-right: 10px;
+	border-radius: 7px;
+	background-color: rgba(0, 0, 0, 0.72);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	color: rgba(255, 255, 255, 0.76);
+	font-size: 13px;
+	font-weight: 600;
+	align-items: center;
+	justify-content: center;
+}
+
+LightRPChatbox .chat-filter.active {
+	background-color: rgba(25, 180, 40, 0.32);
+	border: 1px solid rgba(70, 255, 90, 0.42);
+	color: #60ff70;
+}
+
+LightRPChatbox .chat-filter.staff-filter.active {
+	background-color: rgba(255, 190, 40, 0.22);
+	border: 1px solid rgba(255, 210, 80, 0.42);
+	color: #d8b24a;
+}
+
+LightRPChatbox .chat-filter.system-filter.active {
+	background-color: rgba(255, 196, 48, 0.18);
+	border: 1px solid rgba(255, 196, 48, 0.34);
+	color: #ffd36a;
+}
+
+LightRPChatbox .chat-filter.options-filter {
+	min-width: 34px;
+}
+
+LightRPChatbox .chat-options-panel {
+	width: 560px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	background-color: rgba(0, 0, 0, 0.56);
+	border: 1px solid rgba(255, 255, 255, 0.10);
+	border-radius: 7px;
+	padding: 6px;
+}
+
+LightRPChatbox .chat-option {
+	height: 28px;
+	padding-left: 10px;
+	padding-right: 10px;
+	border-radius: 6px;
+	background-color: rgba(255, 255, 255, 0.07);
+	border: 1px solid rgba(255, 255, 255, 0.10);
+	color: rgba(255, 255, 255, 0.76);
+	font-size: 13px;
+	font-weight: 600;
+	align-items: center;
+	justify-content: center;
+}
+
+LightRPChatbox .chat-option.enabled {
+	color: #60ff70;
+	border-color: rgba(70, 255, 90, 0.32);
+	background-color: rgba(25, 180, 40, 0.18);
+}
+
+LightRPChatbox .chat-search-panel {
+	width: 560px;
+	background-color: rgba(0, 0, 0, 0.60);
+	border: 1px solid rgba(255, 255, 255, 0.10);
+	border-radius: 7px;
+	padding: 6px;
+}
+
+LightRPChatbox .chat-search-input {
+	width: 100%;
+	background-color: transparent;
+	border: 0;
+	color: white;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+LightRPChatbox .chat-wrapper.compact .chat-message {
+	padding: 5px 8px;
+	font-size: 15px;
+}
+
+LightRPChatbox .chat-wrapper.compact .chat-avatar-inline {
+	width: 18px;
+	height: 18px;
+	min-width: 18px;
+	top: 2px;
+}

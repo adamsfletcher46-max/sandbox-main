@@ -1,0 +1,206 @@
+﻿@using Sandbox;
+@using Sandbox.UI;
+@namespace Sandbox
+@inherits PanelComponent
+@implements Global.IPlayerEvents
+
+@if ( Player.IsValid() && Player.WantsHideHud )
+	return;
+
+@if ( !inventory.IsValid() )
+	return;
+
+@if ( !ShouldRenderHotbar() )
+	return;
+
+<root class="@(ShouldShowHotbar() ? "visible" : "hidden")">
+	@for ( int i = 0; i < inventory.MaxSlots; i++ )
+	{
+		var weapon = inventory.GetSlot( i );
+
+		if ( !weapon.IsValid() )
+			continue;
+
+		<InventorySlot Index=@i Inventory=@inventory Active=@(activeSlot == i)></InventorySlot>
+	}
+
+	@if ( IsSpawnMenuOpen() )
+	{
+		<HotbarPresetsButton Inventory=@inventory></HotbarPresetsButton>
+	}
+</root>
+
+@code
+{
+	[Property, Group( "Sound" )] public SoundEvent SwitchSound { get; set; }
+
+	Player Player => Player.FindLocalPlayer();
+
+	PlayerInventory inventory;
+	int activeSlot = -1;
+	int lastActiveSlot = -1;
+	BaseCarryable prev;
+
+	TimeUntil hideHotbarTime;
+	bool forceShowHotbar;
+
+	protected override int BuildHash() => HashCode.Combine( inventory, activeSlot, Player?.WantsHideHud, forceShowHotbar, ShouldShowHotbar(), GetWeaponCount() );
+
+	void Global.IPlayerEvents.OnPlayerPickup( PlayerPickupEvent e )
+	{
+		ShowHotbarBriefly();
+		StateHasChanged();
+	}
+
+	bool IsSpawnMenuOpen()
+	{
+		var host = Game.ActiveScene.Get<SpawnMenuHost>();
+		return host?.Panel?.HasClass( "open" ) ?? false;
+	}
+
+	protected override void OnStart()
+	{
+		ShowHotbarBriefly();
+	}
+
+	protected override void OnUpdate()
+	{
+		inventory = Game.ActiveScene.GetAllComponents<PlayerInventory>().Where( x => x.Network.IsOwner ).FirstOrDefault();
+		activeSlot = inventory?.ActiveWeapon?.InventorySlot ?? -1;
+
+		if ( activeSlot != lastActiveSlot )
+		{
+			lastActiveSlot = activeSlot;
+			ShowHotbarBriefly();
+		}
+
+		forceShowHotbar = hideHotbarTime > 0 || IsSpawnMenuOpen();
+
+		Panel.SetClass( "spawnmenu-open", IsSpawnMenuOpen() );
+		Panel.SetClass( "hidden", !ShouldShowHotbar() );
+		Panel.SetClass( "visible", ShouldShowHotbar() );
+	}
+
+	bool ShouldRenderHotbar()
+	{
+		return inventory.IsValid() && GetWeaponCount() > 0;
+	}
+
+	bool ShouldShowHotbar()
+	{
+		if ( IsSpawnMenuOpen() )
+			return true;
+
+		return forceShowHotbar || hideHotbarTime > 0;
+	}
+
+	int GetWeaponCount()
+	{
+		if ( !inventory.IsValid() )
+			return 0;
+
+		return inventory.Weapons.Count( x => x.IsValid() );
+	}
+
+	void ShowHotbarBriefly()
+	{
+		hideHotbarTime = 2.5f;
+		forceShowHotbar = true;
+	}
+
+	public void HandleInput()
+	{
+		if ( inventory is null )
+			return;
+
+		var wheel = Input.MouseWheel.y;
+
+		if ( wheel != 0 )
+		{
+			ShowHotbarBriefly();
+			MoveSlot( -(int)wheel );
+		}
+
+		if ( Input.Pressed( "invprev" ) && prev.IsValid() )
+		{
+			ShowHotbarBriefly();
+
+			var weapon = prev;
+			prev = inventory.ActiveWeapon;
+			inventory.SwitchWeapon( weapon );
+		}
+
+		if ( Input.Pressed( "SlotNext" ) )
+		{
+			ShowHotbarBriefly();
+			MoveSlot( 1 );
+		}
+
+		if ( Input.Pressed( "SlotPrev" ) )
+		{
+			ShowHotbarBriefly();
+			MoveSlot( -1 );
+		}
+
+		if ( Input.Pressed( "Slot1" ) ) SelectSlot( 0 );
+		if ( Input.Pressed( "Slot2" ) ) SelectSlot( 1 );
+		if ( Input.Pressed( "Slot3" ) ) SelectSlot( 2 );
+		if ( Input.Pressed( "Slot4" ) ) SelectSlot( 3 );
+		if ( Input.Pressed( "Slot5" ) ) SelectSlot( 4 );
+		if ( Input.Pressed( "Slot6" ) ) SelectSlot( 5 );
+		if ( Input.Pressed( "Slot7" ) ) SelectSlot( 6 );
+		if ( Input.Pressed( "Slot8" ) ) SelectSlot( 7 );
+		if ( Input.Pressed( "Slot9" ) ) SelectSlot( 8 );
+	}
+
+	/// <summary>
+	/// Pressing a number key directly switches to that slot's weapon.
+	/// If the slot is empty or already active, holsters the current weapon.
+	/// </summary>
+	public void SelectSlot( int slot )
+	{
+		if ( inventory is null )
+			return;
+
+		ShowHotbarBriefly();
+
+		var weapon = inventory.GetSlot( slot );
+
+		if ( weapon.IsValid() && !weapon.CanSwitch() )
+			return;
+
+		prev = inventory.ActiveWeapon;
+		inventory.SwitchWeapon( weapon, allowHolster: true );
+
+		Sound.Play( SwitchSound );
+	}
+
+	public void MoveSlot( int delta )
+	{
+		if ( inventory is null || delta == 0 )
+			return;
+
+		ShowHotbarBriefly();
+
+		var weapons = inventory.Weapons.Where( x => x.IsValid() && x.CanSwitch() ).ToList();
+
+		if ( weapons.Count == 0 )
+			return;
+
+		BaseCarryable current = inventory.ActiveWeapon ?? weapons.FirstOrDefault();
+
+		int currentIndex = weapons.IndexOf( current );
+		currentIndex += delta;
+		currentIndex %= weapons.Count;
+
+		if ( currentIndex < 0 )
+			currentIndex = weapons.Count + currentIndex;
+
+		var target = weapons[currentIndex];
+
+		prev = inventory.ActiveWeapon;
+		inventory.SwitchWeapon( target );
+
+		Sound.Play( SwitchSound );
+	}
+}

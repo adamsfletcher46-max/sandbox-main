@@ -1,0 +1,844 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System.Linq
+@using System.Collections.Generic
+@inherits PanelComponent
+
+@if (IsOpen)
+{
+    <root>
+        <div class="baccarat-shell">
+
+            <div class="baccarat-side">
+                <div class="history-title">Last 10</div>
+
+                <div class="history-list">
+                    @foreach (var winner in LightRPBaccarat.LastWinners)
+                    {
+                        <div class="history-item">
+                            @if (winner == "Player")
+                            {
+                                <div class="winner-circle player-circle">P</div>
+                                <div class="winner-text">Player</div>
+                            }
+                            else if (winner == "Banker")
+                            {
+                                <div class="winner-circle banker-circle">B</div>
+                                <div class="winner-text">Banker</div>
+                            }
+                            else
+                            {
+                                <div class="winner-circle tie-circle">T</div>
+                                <div class="winner-text">Tie</div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="side-lock-area">
+                    @if (BetLocked)
+                    {
+                        <div class="locked-bet">
+                            Locked In<br />
+                            <span>$@LockedBet on @GetSideDisplayName(LockedSide)</span>
+                        </div>
+
+                        <button class="lock-button locked-button">
+                            BET LOCKED
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="locked-bet empty-lock">
+                            Selected<br />
+                            <span>$@SelectedBet on @GetSideDisplayName(SelectedSide)</span>
+                        </div>
+
+                        <button class="lock-button @(CanPlaceBet() ? "" : "disabled")" onclick="@PlaceCurrentBet">
+                            LOCK IN BET
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="baccarat">
+                <div class="header">
+                    <div>
+                        <div class="title">Baccarat</div>
+                        <div class="subtitle">$100 - $5,000 per round</div>
+                    </div>
+
+                    <div class="balance">Wallet: $@GetMoney()</div>
+                </div>
+
+                <div class="status @(LightRPBaccarat.IsBusy ? "busy" : "")">@LightRPBaccarat.StatusText</div>
+
+                <div class="timer-bar">
+                    @if (LightRPBaccarat.IsBusy)
+                    {
+                        <span>Dealing...</span>
+                    }
+                    else
+                    {
+                        <span>Next round in: @GetTimerText()</span>
+                    }
+                </div>
+
+                <div class="bet-row">
+                    <button class="@GetBetClass(100)" onclick="@SetBet100">
+                        <div class="bet-value">$100</div>
+                    </button>
+
+                    <button class="@GetBetClass(500)" onclick="@SetBet500">
+                        <div class="bet-value">$500</div>
+                    </button>
+
+                    <button class="@GetBetClass(1000)" onclick="@SetBet1000">
+                        <div class="bet-value">$1000</div>
+                    </button>
+
+                    <button class="@GetBetClass(2500)" onclick="@SetBet2500">
+                        <div class="bet-value">$2500</div>
+                    </button>
+
+                    <button class="@GetBetClass(5000)" onclick="@SetBet5000">
+                        <div class="bet-value">$5000</div>
+                    </button>
+                </div>
+
+                <div class="side-row">
+                    <button class="@GetSideClass("Player")" onclick="@SetSidePlayer">
+                        <div class="side-circle player-circle">P</div>
+                        <div class="side-title">Player</div>
+                        <div class="side-subtitle">Pays 1:1</div>
+                    </button>
+
+                    <button class="@GetSideClass("Banker")" onclick="@SetSideBanker">
+                        <div class="side-circle banker-circle">B</div>
+                        <div class="side-title">Banker</div>
+                        <div class="side-subtitle">Pays 0.95:1</div>
+                    </button>
+
+                    <button class="@GetSideClass("Tie")" onclick="@SetSideTie">
+                        <div class="side-circle tie-circle">T</div>
+                        <div class="side-title">Tie</div>
+                        <div class="side-subtitle">Pays 8:1</div>
+                    </button>
+                </div>
+
+                <div class="table">
+                    <div class="hand-block">
+                        <div class="hand-header">
+                            <div class="hand-title">Player</div>
+                            <div class="hand-value">Value: @LightRPBaccarat.PlayerValue</div>
+                        </div>
+
+                        <div class="cards">
+                            @foreach (var card in LightRPBaccarat.PlayerCards)
+                            {
+                                <img class="card deal-card" src="@GetCardUrl(card)" />
+                            }
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="hand-block">
+                        <div class="hand-header">
+                            <div class="hand-title">Banker</div>
+                            <div class="hand-value">Value: @LightRPBaccarat.BankerValue</div>
+                        </div>
+
+                        <div class="cards">
+                            @foreach (var card in LightRPBaccarat.BankerCards)
+                            {
+                                <img class="card deal-card" src="@GetCardUrl(card)" />
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </root>
+}
+
+<style>
+    LightRPBaccaratMenu {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        font-family: Helvetica;
+    }
+
+        LightRPBaccaratMenu root {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: all;
+        }
+
+    .baccarat-shell {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1320px;
+        height: 780px;
+        transform: translate(-660px, -390px);
+        display: flex;
+        gap: 14px;
+        color: white;
+        pointer-events: all;
+    }
+
+    .baccarat-side {
+        width: 210px;
+        height: 780px;
+        background-color: rgba(14,14,16,0.88);
+        border-radius: 18px;
+        padding: 16px;
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 0 35px rgba(0,0,0,0.75);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .history-title {
+        font-size: 32px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 4px;
+    }
+
+    .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        flex: 1;
+    }
+
+    .history-item {
+        height: 43px;
+        border-radius: 10px;
+        background-color: rgba(20,20,24,0.96);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 10px;
+        border: 1px solid rgba(255,255,255,0.08);
+        flex-shrink: 0;
+    }
+
+    .winner-circle,
+    .side-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: bold;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .side-circle {
+        margin-bottom: 3px;
+    }
+
+    .player-circle {
+        background-color: rgb(50,120,255);
+    }
+
+    .banker-circle {
+        background-color: rgb(190,45,45);
+    }
+
+    .tie-circle {
+        background-color: rgb(45,170,70);
+    }
+
+    .winner-text {
+        font-size: 17px;
+        font-weight: bold;
+    }
+
+    .side-lock-area {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .locked-bet {
+        min-height: 64px;
+        border-radius: 10px;
+        background-color: rgba(20,20,24,0.92);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        font-weight: bold;
+        color: rgb(90,220,120);
+        border: 1px solid rgba(90,220,120,0.25);
+        text-align: center;
+        line-height: 22px;
+    }
+
+        .locked-bet span {
+            color: white;
+            font-size: 16px;
+        }
+
+    .empty-lock {
+        color: rgba(255,255,255,0.72);
+        border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .lock-button {
+        height: 48px;
+        border: none;
+        border-radius: 10px;
+        background-color: rgba(255,255,255,0.16);
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+        pointer-events: all;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        .lock-button:hover {
+            background-color: rgba(255,255,255,0.26);
+        }
+
+    .locked-button {
+        background-color: rgba(40,170,70,0.95);
+    }
+
+        .locked-button:hover {
+            background-color: rgba(40,170,70,0.95);
+        }
+
+    .disabled {
+        opacity: 0.42;
+        pointer-events: none;
+    }
+
+    .baccarat {
+        flex: 1;
+        height: 780px;
+        background-color: rgba(14, 14, 16, 0.88);
+        border-radius: 18px;
+        padding: 22px;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: 0 0 44px rgba(0,0,0,0.85);
+        border: 1px solid rgba(255,255,255,0.12);
+        pointer-events: all;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .title {
+        font-size: 44px;
+        font-weight: bold;
+    }
+
+    .subtitle {
+        font-size: 16px;
+        color: rgba(255,255,255,0.65);
+        margin-top: 2px;
+    }
+
+    .balance {
+        font-size: 26px;
+        font-weight: bold;
+        color: white;
+        background-color: rgba(25,25,30,0.92);
+        border-radius: 12px;
+        padding: 10px 16px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .status {
+        background-color: rgba(25,25,30,0.94);
+        border-radius: 12px;
+        padding: 11px;
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.08);
+        transition: all 0.16s ease;
+    }
+
+        .status.busy {
+            background-color: rgba(42,42,48,0.96);
+            transform: scale(1.005);
+        }
+
+    .timer-bar {
+        height: 36px;
+        border-radius: 10px;
+        background-color: rgba(20,20,24,0.82);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        font-weight: bold;
+    }
+
+    .bet-row {
+        display: flex;
+        gap: 9px;
+        width: 100%;
+    }
+
+    .bet-option {
+        flex: 1;
+        height: 50px;
+        background-color: rgba(25,25,30,0.92);
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        pointer-events: all;
+        position: relative;
+        transition: all 0.12s ease;
+    }
+
+        .bet-option:hover {
+            background-color: rgba(255,255,255,0.13);
+            transform: scale(1.015);
+        }
+
+    .bet-selected {
+        background-color: rgba(255,255,255,0.30);
+        border: 2px solid rgba(255,255,255,0.78);
+        box-shadow: 0 0 16px rgba(255,255,255,0.18);
+        transform: scale(1.02);
+    }
+
+    .bet-disabled {
+        opacity: 0.40;
+        pointer-events: none;
+    }
+
+    .bet-value {
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .side-row {
+        display: flex;
+        gap: 9px;
+        width: 100%;
+    }
+
+    .side-option {
+        flex: 1;
+        height: 70px;
+        background-color: rgba(25,25,30,0.92);
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.08);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: all;
+        transition: all 0.12s ease;
+    }
+
+        .side-option:hover {
+            background-color: rgba(255,255,255,0.13);
+            transform: scale(1.015);
+        }
+
+    .side-selected {
+        background-color: rgba(255,255,255,0.30);
+        border: 2px solid rgba(255,255,255,0.78);
+        box-shadow: 0 0 16px rgba(255,255,255,0.18);
+        transform: scale(1.02);
+    }
+
+    .side-disabled {
+        opacity: 0.40;
+        pointer-events: none;
+    }
+
+    .side-title {
+        font-size: 21px;
+        font-weight: bold;
+        line-height: 22px;
+    }
+
+    .side-subtitle {
+        font-size: 12px;
+        color: rgba(255,255,255,0.65);
+        margin-top: 1px;
+    }
+
+    .table {
+        height: 390px;
+        flex-shrink: 0;
+        background-color: rgba(20,20,24,0.86);
+        border-radius: 18px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        border: 1px solid rgba(255,255,255,0.10);
+        box-shadow: 0 0 22px rgba(0,0,0,0.35);
+    }
+
+    .hand-block {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        height: 150px;
+        flex-shrink: 0;
+    }
+
+    .hand-header {
+        height: 34px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .hand-title {
+        font-size: 26px;
+        font-weight: bold;
+    }
+
+    .hand-value {
+        font-size: 20px;
+        font-weight: bold;
+        color: white;
+        background-color: rgba(0,0,0,0.28);
+        border-radius: 8px;
+        padding: 6px 10px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .cards {
+        height: 114px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-top: 0px;
+        padding-left: 0px;
+    }
+
+    .card {
+        width: 82px;
+        height: 114px;
+        border-radius: 8px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+        transition: all 0.16s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 10px 22px rgba(0,0,0,0.75);
+        }
+
+    .divider {
+        height: 1px;
+        background-color: rgba(255,255,255,0.14);
+        margin: 1px 0 5px 0;
+    }
+</style>
+
+@code
+{
+    bool IsOpen;
+    LightRPData Data;
+    public static bool IsBaccaratOpen { get; private set; }
+    int LastCloseRequestSerial;
+    int LastCasinoSwitchSerial;
+
+    int SelectedBet = 100;
+    string SelectedSide = "Player";
+
+    bool BetLocked;
+    int LockedBet;
+    string LockedSide = "";
+    int SeenRoundId = -1;
+
+    protected override void OnStart()
+    {
+        IsOpen = false;
+        IsBaccaratOpen = false;
+        SeenRoundId = LightRPBaccarat.RoundId;
+    }
+
+    protected override void OnUpdate()
+    {
+        var localSteamId = Connection.Local?.SteamId.ToString();
+
+        Data = Scene.GetAllComponents<LightRPData>()
+            .FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+        if (IsOpen && LightRPUiCloseRequest.CurrentSerial != LastCloseRequestSerial)
+        {
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen && LightRPCasinoOpenRequest.CurrentSerial != LastCasinoSwitchSerial)
+        {
+            LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+
+            if (LightRPCasinoOpenRequest.LastRequestedGame != LightRPCasinoGame.Baccarat)
+            {
+                CloseFromTab();
+                StateHasChanged();
+                return;
+            }
+        }
+
+        if (SeenRoundId != LightRPBaccarat.RoundId)
+        {
+            SeenRoundId = LightRPBaccarat.RoundId;
+            BetLocked = false;
+            LockedBet = 0;
+            LockedSide = "";
+
+            if (!CanAfford(SelectedBet))
+                SelectedBet = GetBestAffordableBet();
+        }
+
+        if (LightRPCasinoOpenRequest.ConsumeOpenRequest(LightRPCasinoGame.Baccarat))
+        {
+            OpenFromInteraction();
+            StateHasChanged();
+            return;
+        }
+
+        IsBaccaratOpen = IsOpen;
+
+        if (IsOpen && ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame.Baccarat))
+        {
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen)
+        {
+            Mouse.Visibility = MouseVisibility.Visible;
+            Input.AnalogLook = Angles.Zero;
+        }
+
+        StateHasChanged();
+    }
+
+    bool ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame gameType)
+    {
+        return !LightRPCasinoPromptSystem.IsNearGame(gameType);
+    }
+
+    void Toggle()
+    {
+        IsOpen = !IsOpen;
+        IsBaccaratOpen = IsOpen;
+
+        if (IsOpen)
+        {
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+            LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+
+            SeenRoundId = LightRPBaccarat.RoundId;
+
+            if (!CanAfford(SelectedBet))
+                SelectedBet = GetBestAffordableBet();
+
+            Mouse.Visibility = MouseVisibility.Visible;
+        }
+    }
+
+    void OpenFromInteraction()
+    {
+        if (IsOpen)
+            return;
+
+        IsOpen = true;
+        IsBaccaratOpen = true;
+        LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+        LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+
+        SeenRoundId = LightRPBaccarat.RoundId;
+
+        if (!CanAfford(SelectedBet))
+            SelectedBet = GetBestAffordableBet();
+
+        Mouse.Visibility = MouseVisibility.Visible;
+    }
+
+    void CloseFromTab()
+    {
+        IsOpen = false;
+        IsBaccaratOpen = false;
+
+        if (!LightRPMenu.IsLightRPMenuOpen &&
+            !LightRPBlackjackMenu.IsBlackjackOpen &&
+            !LightRPBaccaratMenu.IsBaccaratOpen &&
+            !LightRPRouletteMenu.IsRouletteOpen &&
+            !LightRPChatbox.IsChatOpen())
+        {
+            Mouse.Visibility = MouseVisibility.Hidden;
+        }
+    }
+
+    string GetBetClass(int bet)
+    {
+        var result = "bet-option";
+
+        if (SelectedBet == bet)
+            result += " bet-selected";
+
+        if (LightRPBaccarat.IsBusy || BetLocked || !CanAfford(bet))
+            result += " bet-disabled";
+
+        return result;
+    }
+
+    string GetSideClass(string side)
+    {
+        var result = "side-option";
+
+        if (SelectedSide == side)
+            result += " side-selected";
+
+        if (LightRPBaccarat.IsBusy || BetLocked)
+            result += " side-disabled";
+
+        return result;
+    }
+
+    void SetBet100() => SetBet(100);
+    void SetBet500() => SetBet(500);
+    void SetBet1000() => SetBet(1000);
+    void SetBet2500() => SetBet(2500);
+    void SetBet5000() => SetBet(5000);
+
+    void SetBet(int bet)
+    {
+        if (LightRPBaccarat.IsBusy || BetLocked || !CanAfford(bet))
+            return;
+
+        SelectedBet = bet;
+        StateHasChanged();
+    }
+
+    void SetSidePlayer() => SetSide("Player");
+    void SetSideBanker() => SetSide("Banker");
+    void SetSideTie() => SetSide("Tie");
+
+    void SetSide(string side)
+    {
+        if (LightRPBaccarat.IsBusy || BetLocked)
+            return;
+
+        SelectedSide = side;
+        StateHasChanged();
+    }
+
+    void PlaceCurrentBet()
+    {
+        if (!CanPlaceBet())
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPBaccarat>().FirstOrDefault();
+        if (manager == null || Data == null) return;
+
+        manager.PlaceBet(Data.SteamId, SelectedSide, SelectedBet);
+
+        BetLocked = true;
+        LockedBet = SelectedBet;
+        LockedSide = SelectedSide;
+
+        StateHasChanged();
+    }
+
+    bool CanPlaceBet()
+    {
+        if (LightRPBaccarat.IsBusy || BetLocked || Data == null)
+            return false;
+
+        return CanAfford(SelectedBet);
+    }
+
+    bool CanAfford(int amount)
+    {
+        return (Data?.Money ?? 0) >= amount;
+    }
+
+    int GetBestAffordableBet()
+    {
+        var money = Data?.Money ?? 0;
+
+        if (money >= 5000) return 5000;
+        if (money >= 2500) return 2500;
+        if (money >= 1000) return 1000;
+        if (money >= 500) return 500;
+        return 100;
+    }
+
+    string GetSideDisplayName(string side)
+    {
+        if (side == "Banker")
+            return "Banker";
+
+        if (side == "Tie")
+            return "Tie";
+
+        return "Player";
+    }
+
+    int GetMoney()
+    {
+        return Data?.Money ?? 0;
+    }
+
+    string GetTimerText()
+    {
+        var seconds = MathF.Ceiling(LightRPBaccarat.RoundTimeLeft);
+
+        if (seconds < 0)
+            seconds = 0;
+
+        return $"{seconds:0}s";
+    }
+
+    string GetCardUrl(string card)
+    {
+        if (string.IsNullOrWhiteSpace(card))
+            return "https://lightrp.co.uk/cards/1b.png";
+
+        var fixedCard = card.Trim().ToLowerInvariant();
+
+        return $"https://lightrp.co.uk/cards/{fixedCard}.png";
+    }
+}

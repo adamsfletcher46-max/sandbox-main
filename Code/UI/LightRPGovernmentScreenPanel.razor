@@ -1,0 +1,285 @@
+﻿@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@inherits PanelComponent
+
+<root>
+    <div class="screen">
+        <div class="left">
+            <div class="title-block">
+                <span>LightRP City Hall</span>
+                <b>Government</b>
+            </div>
+
+            <div class="mayor-card">
+                <span>Current Mayor</span>
+                <b>@GetMayorName()</b>
+            </div>
+        </div>
+
+        <div class="laws">
+            <div class="laws-title">
+                <span>Government Information</span>
+                <b>City Laws</b>
+            </div>
+
+            <div class="law-list">
+                @foreach (var law in GetLaws())
+                {
+                    <div class="law">
+                        <b>@law.Number</b>
+                        <span>@law.Text</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="right">
+            <div class="tax">
+                <span>Tax Rate</span>
+                <b>@GetTaxRate()</b>
+            </div>
+
+            <div class="status">
+                <span>City Status</span>
+                <b>Stable</b>
+            </div>
+        </div>
+    </div>
+</root>
+
+<style>
+    LightRPGovernmentScreenPanel,
+    LightRPGovernmentScreenPanel root {
+        width: 100%;
+        height: 100%;
+    }
+
+    .screen {
+        width: 100%;
+        height: 100%;
+        background: #070a10;
+        color: white;
+        font-family: Poppins;
+        padding: 28px;
+        display: flex;
+        gap: 24px;
+        overflow: hidden;
+    }
+
+    .left,
+    .laws,
+    .right {
+        background: rgba(255,255,255,0.045);
+        border: 2px solid rgba(255,255,255,0.08);
+        border-radius: 24px;
+        padding: 24px;
+    }
+
+    .left {
+        width: 26%;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .title-block {
+        height: 110px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+        .title-block span,
+        .laws-title span,
+        .mayor-card span,
+        .tax span,
+        .status span {
+            font-size: 18px;
+            font-weight: 800;
+            color: rgba(255,255,255,0.58);
+            text-transform: uppercase;
+        }
+
+        .title-block b {
+            font-size: 34px;
+            font-weight: 900;
+            line-height: 36px;
+        }
+
+    .mayor-card {
+        flex: 1;
+        background: rgba(68,255,119,0.12);
+        border: 2px solid rgba(68,255,119,0.28);
+        border-radius: 22px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+    }
+
+        .mayor-card b {
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 36px;
+            color: #44ff77;
+            word-break: break-word;
+        }
+
+    .laws {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .laws-title {
+        height: 90px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+        .laws-title b {
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 44px;
+        }
+
+    .law-list {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .law {
+        flex: 1;
+        min-height: 72px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 18px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+        .law b {
+            width: 48px;
+            height: 48px;
+            background: #3150ff;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .law span {
+            font-size: 22px;
+            font-weight: 750;
+            line-height: 24px;
+            color: rgba(255,255,255,0.88);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+    .right {
+        width: 23%;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        background: transparent;
+        border: 0;
+        padding: 0;
+    }
+
+    .tax,
+    .status {
+        flex: 1;
+        border-radius: 24px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .tax {
+        background: linear-gradient(160deg, #073eff, #071e9f);
+    }
+
+        .tax b {
+            font-size: 96px;
+            font-weight: 900;
+            line-height: 96px;
+        }
+
+    .status {
+        background: rgba(255,255,255,0.05);
+        border: 2px solid rgba(255,255,255,0.08);
+    }
+
+        .status b {
+            font-size: 42px;
+            font-weight: 900;
+            color: #44ff77;
+            word-break: break-word;
+        }
+</style>
+
+@code
+{
+
+    protected override void OnUpdate()
+    {
+        StateHasChanged();
+    }
+
+    string GetMayorName()
+    {
+        if (!string.IsNullOrWhiteSpace(LightRPGovernmentState.MayorName) &&
+            LightRPGovernmentState.MayorName != "None")
+            return LightRPGovernmentState.MayorName;
+
+        var mayor = Scene.GetAllComponents<LightRPData>()
+            .FirstOrDefault(x => x.IsRealPlayer && x.Job == "Mayor");
+
+        return mayor?.PlayerName ?? "No Mayor";
+    }
+
+    string GetTaxRate()
+    {
+        return $"{LightRPGovernmentState.TaxRate}%";
+    }
+
+    IEnumerable<LawLine> GetLaws()
+    {
+        if (!string.IsNullOrWhiteSpace(LightRPGovernmentState.Laws) &&
+            LightRPGovernmentState.Laws != "No active laws.")
+        {
+            return LightRPGovernmentState.Laws
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Take(5)
+                .Select((text, index) => new LawLine((index + 1).ToString(), text.Trim()));
+        }
+
+        return new LawLine[]
+        {
+            new("1", "No active city law has been set."),
+            new("2", "No active city law has been set."),
+            new("3", "No active city law has been set."),
+            new("4", "No active city law has been set."),
+            new("5", "No active city law has been set.")
+        };
+    }
+
+    public record LawLine(string Number, string Text);
+}

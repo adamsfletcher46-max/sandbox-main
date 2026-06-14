@@ -1,0 +1,126 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@inherits PanelComponent
+
+@if (ShouldShow())
+{
+    <root>
+        <div class="casino-popup">
+            <div class="casino-popup-text">@GetText()</div>
+            <div class="casino-popup-key">E</div>
+        </div>
+    </root>
+}
+
+<style>
+    LightRPCasinoScreenPrompt {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 99999;
+    }
+
+        LightRPCasinoScreenPrompt root {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        LightRPCasinoScreenPrompt .casino-popup {
+            position: absolute;
+            left: 50%;
+            bottom: 11%;
+            transform: translateX(-50%);
+            min-width: 420px;
+            height: 74px;
+            padding: 0 22px;
+            border-radius: 16px;
+            background-color: rgba(8, 10, 18, 0.96);
+            border: 1px solid rgba(255,255,255,0.20);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 0 34px rgba(0,0,0,0.55);
+        }
+
+        LightRPCasinoScreenPrompt .casino-popup-text {
+            font-size: 24px;
+            font-weight: 900;
+            white-space: nowrap;
+            color: white;
+        }
+
+        LightRPCasinoScreenPrompt .casino-popup-key {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background-color: rgba(88, 101, 242, 0.98);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            margin-left: 18px;
+            color: white;
+        }
+</style>
+
+@code
+{
+    protected override void OnUpdate()
+    {
+        if (Input.Pressed("use") && ShouldShow())
+        {
+            LightRPCasinoOpenRequest.RequestOpen(LightRPCasinoPromptSystem.CurrentGame);
+            Input.Clear("use");
+        }
+
+        StateHasChanged();
+    }
+
+    protected override int BuildHash()
+    {
+        var hash = new HashCode();
+
+        hash.Add(ShouldShow());
+        hash.Add(GetText());
+        hash.Add(LightRPCasinoPromptSystem.CurrentGame);
+
+        return hash.ToHashCode();
+    }
+
+    bool ShouldShow()
+    {
+        if (!LightRPCasinoPromptSystem.HasPromptState)
+            return false;
+
+        if (!LightRPCasinoPromptSystem.IsPromptVisible)
+            return false;
+
+        if (LightRPMenu.IsLightRPMenuOpen)
+            return false;
+
+        if (LightRPChatbox.IsChatOpen())
+            return false;
+
+        if (LightRPBlackjackMenu.IsBlackjackOpen ||
+            LightRPBaccaratMenu.IsBaccaratOpen ||
+            LightRPRouletteMenu.IsRouletteOpen ||
+            LightRPSlotsMenu.IsSlotsOpen)
+            return false;
+
+        return true;
+    }
+
+    string GetText()
+    {
+        return string.IsNullOrWhiteSpace(LightRPCasinoPromptSystem.CurrentPromptText)
+            ? "Press E to play"
+            : LightRPCasinoPromptSystem.CurrentPromptText;
+    }
+}

@@ -1,0 +1,344 @@
+﻿@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System.Linq
+@inherits PanelComponent
+
+@if (!LightRPMenu.IsLightRPMenuOpen)
+{
+    <root>
+        @if (LightRPGovernmentState.VoteActive)
+        {
+            <div class="mayor-election-toast">
+                <div class="mayor-toast-title">🏛️ Mayor Election (Vote in Governance)</div>
+                <div class="mayor-toast-name">@LightRPGovernmentState.CandidateName</div>
+
+                <div class="mayor-toast-time">@LightRPGovernmentState.SecondsRemaining's remaining</div>
+
+                <div class="mayor-toast-votes">
+                    <span class="yes">YES @LightRPGovernmentState.VotesYes</span>
+                    <span class="no">NO @LightRPGovernmentState.VotesNo</span>
+                </div>
+            </div>
+        }
+
+        <div class="hud-card">
+            <div class="hud-top">
+                <div class="player-block">
+                    <div class="player-name">@GetPlayerName()</div>
+                    <div class="@GetJobClass()">@GetJob()</div>
+                </div>
+
+                <div class="money-pill">@GetMoneyText()</div>
+            </div>
+
+            <div class="health-section">
+                <div class="health-row">
+                    <span class="health-label">Health</span>
+                    <span class="health-value">@GetHealthText()</span>
+                </div>
+
+                <div class="@GetHealthBarClass()"></div>
+            </div>
+        </div>
+
+        @if (HasActiveGun())
+        {
+            <div class="weapon-card">
+                <div class="weapon-top">
+                    <div class="weapon-title">@GetWeaponName()</div>
+                    <div class="weapon-slot">@GetWeaponSlotText()</div>
+                </div>
+
+                @if (ActiveWeaponUsesAmmo())
+                {
+                    <div class="weapon-ammo-line">
+                        <span>Ammo</span>
+                        <b>@GetAmmoText()</b>
+                    </div>
+
+                    <div class="weapon-ammo-line">
+                        <span>Mags</span>
+                        <b>@GetMagsText()</b>
+                    </div>
+                }
+                else
+                {
+                    <div class="weapon-ammo-line">
+                        <span>Type</span>
+                        <b>No Ammo</b>
+                    </div>
+                }
+            </div>
+        }
+    </root>
+}
+
+@code
+{
+    public LightRPData Data { get; set; }
+
+    float CurrentHealth = 100f;
+    float MaxHealth = 100f;
+
+    protected override int BuildHash()
+    {
+        var hash = new HashCode();
+
+        hash.Add(Data?.PlayerName ?? "");
+        hash.Add(Data?.Job ?? "");
+        hash.Add(Data?.Money ?? 0);
+        hash.Add(GetHealthPercent());
+        hash.Add(GetWeaponName());
+        hash.Add(GetAmmoText());
+        hash.Add(GetMagsText());
+        hash.Add(LightRPMenu.IsLightRPMenuOpen);
+
+        return hash.ToHashCode();
+    }
+
+    protected override void OnUpdate()
+    {
+        var localSteamId = Connection.Local?.SteamId.ToString();
+
+        Data = Scene.GetAllComponents<LightRPData>()
+            .FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+        UpdateHealth();
+
+        StateHasChanged();
+    }
+
+    void UpdateHealth()
+    {
+        var player = Player.FindLocalPlayer();
+
+        if (player == null)
+        {
+            CurrentHealth = 100f;
+            MaxHealth = 100f;
+            return;
+        }
+
+        CurrentHealth = player.Health;
+        MaxHealth = 100f;
+
+        CurrentHealth = CurrentHealth.Clamp(0f, MaxHealth);
+    }
+
+    string GetPlayerName()
+    {
+        if (!string.IsNullOrWhiteSpace(Data?.PlayerName))
+            return Data.PlayerName;
+
+        return Connection.Local?.DisplayName ?? "Player";
+    }
+
+    string GetJob()
+    {
+        return Data?.Job ?? "No Data";
+    }
+
+    string GetMoneyText()
+    {
+        return $"${(Data?.Money ?? 0):n0}";
+    }
+
+    int GetHealthPercent()
+    {
+        if (MaxHealth <= 0f)
+            return 100;
+
+        return (int)MathF.Round((CurrentHealth / MaxHealth) * 100f).Clamp(0, 100);
+    }
+
+    string GetHealthText()
+    {
+        return $"{GetHealthPercent()}%";
+    }
+
+    string GetHealthBarClass()
+    {
+        var percent = GetHealthPercent();
+
+        if (percent >= 95) return "health-bar health-100";
+        if (percent >= 85) return "health-bar health-90";
+        if (percent >= 75) return "health-bar health-80";
+        if (percent >= 65) return "health-bar health-70";
+        if (percent >= 55) return "health-bar health-60";
+        if (percent >= 45) return "health-bar health-50";
+        if (percent >= 35) return "health-bar health-40";
+        if (percent >= 25) return "health-bar health-30";
+        if (percent >= 15) return "health-bar health-20";
+        if (percent > 0) return "health-bar health-10";
+
+        return "health-bar health-0";
+    }
+
+
+    PlayerInventory GetLocalInventory()
+    {
+        var player = Player.FindLocalPlayer();
+
+        if (player == null)
+            return null;
+
+        return player.GetComponent<PlayerInventory>();
+    }
+
+    BaseCarryable GetActiveWeapon()
+    {
+        var inventory = GetLocalInventory();
+
+        if (inventory == null)
+            return null;
+
+        var weapon = inventory.ActiveWeapon;
+
+        if (!weapon.IsValid())
+            return null;
+
+        return weapon;
+    }
+
+    BaseWeapon GetActiveBaseWeapon()
+    {
+        var weapon = GetActiveWeapon();
+
+        if (!weapon.IsValid())
+            return null;
+
+        return weapon as BaseWeapon;
+    }
+
+    bool HasActiveWeapon()
+    {
+        return GetActiveWeapon().IsValid();
+    }
+
+    bool HasActiveGun()
+    {
+        var weapon = GetActiveBaseWeapon();
+
+        if (!weapon.IsValid())
+            return false;
+
+        return weapon.UsesAmmo;
+    }
+
+    string GetWeaponName()
+    {
+        var weapon = GetActiveWeapon();
+
+        if (!weapon.IsValid())
+            return "";
+
+        if (!string.IsNullOrWhiteSpace(weapon.DisplayName))
+            return weapon.DisplayName;
+
+        return weapon.GameObject?.Name ?? "Weapon";
+    }
+
+    string GetWeaponSlotText()
+    {
+        var weapon = GetActiveWeapon();
+
+        if (!weapon.IsValid())
+            return "";
+
+        return $"Slot {weapon.InventorySlot + 1}";
+    }
+
+    bool ActiveWeaponUsesAmmo()
+    {
+        var weapon = GetActiveBaseWeapon();
+
+        return weapon.IsValid() && weapon.UsesAmmo;
+    }
+
+    string GetAmmoText()
+    {
+        var weapon = GetActiveBaseWeapon();
+
+        if (!weapon.IsValid() || !weapon.UsesAmmo)
+            return "-";
+
+        var magSize = GetEstimatedMagazineSize(weapon);
+
+        return $"{weapon.ClipContents}/{magSize}";
+    }
+
+    int GetEstimatedMagazineSize(BaseWeapon weapon)
+    {
+        if (!weapon.IsValid())
+            return 1;
+
+        var name = GetWeaponName().ToLowerInvariant();
+
+        if (name.Contains("sniper"))
+            return 5;
+
+        if (name.Contains("shotgun"))
+            return 8;
+
+        if (name.Contains("rpg"))
+            return 1;
+
+        if (name.Contains("grenade"))
+            return 1;
+
+        if (name.Contains("mp5"))
+            return 30;
+
+        if (name.Contains("m4"))
+            return 30;
+
+        if (name.Contains("colt") || name.Contains("1911") || name.Contains("pistol"))
+            return 7;
+
+        return Math.Max(weapon.ClipContents, 1);
+    }
+
+    string GetMagsText()
+    {
+        var weapon = GetActiveBaseWeapon();
+
+        if (!weapon.IsValid() || !weapon.UsesAmmo)
+            return "-";
+
+        if (!weapon.UsesClips)
+            return "-";
+
+        var magazineSize = GetEstimatedMagazineSize(weapon);
+
+        if (magazineSize <= 0)
+            return "-";
+
+        var fullReserveMags = weapon.ReserveAmmo / magazineSize;
+        var partialReserveMag = (weapon.ReserveAmmo % magazineSize) > 0 ? 1 : 0;
+
+        return $"{fullReserveMags + partialReserveMag}";
+    }
+
+    string GetJobClass()
+    {
+        var job = GetJob();
+
+        return job switch
+        {
+            "Citizen" => "job-name job-colour-citizen",
+            "Medic" => "job-name job-colour-citizen",
+            "Mechanic" => "job-name job-colour-citizen",
+            "Gun Dealer" => "job-name job-colour-citizen",
+
+            "Gangster" => "job-name job-colour-criminal",
+            "Thief" => "job-name job-colour-criminal",
+
+            "Police" => "job-name job-colour-government",
+            "Police Officer" => "job-name job-colour-government",
+            "Mayor" => "job-name job-colour-government",
+
+            _ => "job-name job-colour-citizen"
+        };
+    }
+}

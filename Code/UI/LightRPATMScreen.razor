@@ -1,0 +1,193 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System.Linq
+@inherits PanelComponent
+
+<root>
+    <div class="atm">
+        <div class="title">Light Bank</div>
+
+        <div class="balances">
+            <div class="line">
+                <span>Wallet</span>
+                <span class="money">$@GetWallet()</span>
+            </div>
+
+            <div class="line">
+                <span>Bank</span>
+                <span class="money">$@GetBank()</span>
+            </div>
+        </div>
+
+        <div class="amount">Amount: $@GetAmount()</div>
+
+        <div class="grid">
+            <button class="plus @(Atm?.HoverIndex == 0 ? "hover" : "")">+10</button>
+            <button class="plus @(Atm?.HoverIndex == 1 ? "hover" : "")">+100</button>
+            <button class="plus @(Atm?.HoverIndex == 2 ? "hover" : "")">+1000</button>
+        </div>
+
+        <div class="grid">
+            <button class="minus @(Atm?.HoverIndex == 3 ? "hover" : "")">-10</button>
+            <button class="minus @(Atm?.HoverIndex == 4 ? "hover" : "")">-100</button>
+            <button class="minus @(Atm?.HoverIndex == 5 ? "hover" : "")">-1000</button>
+        </div>
+
+        <div class="grid actions">
+            <button class="deposit @(Atm?.HoverIndex == 6 ? "hover" : "")">Deposit</button>
+            <button class="withdraw @(Atm?.HoverIndex == 7 ? "hover" : "")">Withdraw</button>
+        </div>
+    </div>
+</root>
+
+<style>
+    LightRPATMScreen {
+        width: 100%;
+        height: 100%;
+    }
+
+        LightRPATMScreen root {
+            width: 100%;
+            height: 100%;
+        }
+
+    .atm {
+        width: 100%;
+        height: 100%;
+        background-color: #111114;
+        border-radius: 24px;
+        padding: 60px;
+        color: white;
+        font-family: Helvetica;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .title {
+        font-size: 96px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 4px;
+    }
+
+    .balances {
+        background-color: #19191e;
+        border-radius: 16px;
+        padding: 24px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 56px;
+        font-weight: bold;
+    }
+
+    .money {
+        color: #44ff44;
+    }
+
+    .amount {
+        background-color: #19191e;
+        border-radius: 16px;
+        padding: 22px 32px;
+        font-size: 66px;
+        font-weight: bold;
+        color: #44ff44;
+        text-align: center;
+    }
+
+    .grid {
+        display: flex;
+        flex-direction: row;
+        gap: 18px;
+        width: 100%;
+    }
+
+    button {
+        flex: 1;
+        height: 112px;
+        border: none;
+        border-radius: 14px;
+        color: white;
+        font-size: 54px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transition: all 0.1s ease;
+    }
+
+    .plus,
+    .withdraw {
+        background-color: rgb(40, 200, 80);
+    }
+
+    .minus,
+    .deposit {
+        background-color: rgb(200, 40, 40);
+    }
+
+    button.hover {
+        transform: scale(1.08);
+        box-shadow: 0 0 24px rgba(255, 255, 255, 0.4);
+        outline: 4px solid rgba(255,255,255,0.25);
+    }
+
+    .actions button {
+        height: 130px;
+        font-size: 58px;
+    }
+</style>
+
+@code
+{
+    LightRPATM Atm;
+    LightRPData Data;
+
+    protected override int BuildHash()
+    {
+        return HashCode.Combine(
+            Atm?.SelectedAmount ?? 100,
+            Atm?.HoverIndex ?? -1,
+            Data?.Money ?? 0,
+            Data?.BankMoney ?? 0
+        );
+    }
+
+    protected override void OnStart()
+    {
+        Atm = GameObject.Components.GetInParent<LightRPATM>();
+    }
+
+    protected override void OnUpdate()
+    {
+        var localSteamId = Connection.Local?.SteamId.ToString();
+
+        Data = Scene.GetAllComponents<LightRPData>()
+            .FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+        StateHasChanged();
+    }
+
+    int GetWallet()
+    {
+        return Data?.Money ?? 0;
+    }
+
+    int GetBank()
+    {
+        return Data?.BankMoney ?? 0;
+    }
+
+    int GetAmount()
+    {
+        return Atm?.SelectedAmount ?? 100;
+    }
+}

@@ -1,0 +1,207 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System
+@inherits PanelComponent
+
+<root>
+    <div class="keypad">
+        <div class="header">@GetTitle()</div>
+
+        <div class="screen @GetStateClass()">
+            <div class="screen-text">@GetDisplayText()</div>
+        </div>
+
+        <div class="buttons">
+            <button class="@(IsHover(0) ? "hover" : "")">1</button>
+            <button class="@(IsHover(1) ? "hover" : "")">2</button>
+            <button class="@(IsHover(2) ? "hover" : "")">3</button>
+
+            <button class="@(IsHover(3) ? "hover" : "")">4</button>
+            <button class="@(IsHover(4) ? "hover" : "")">5</button>
+            <button class="@(IsHover(5) ? "hover" : "")">6</button>
+
+            <button class="@(IsHover(6) ? "hover" : "")">7</button>
+            <button class="@(IsHover(7) ? "hover" : "")">8</button>
+            <button class="@(IsHover(8) ? "hover" : "")">9</button>
+
+            <button class="clear @(IsHover(9) ? "hover" : "")">C</button>
+            <button class="@(IsHover(10) ? "hover" : "")">0</button>
+            <button class="enter @(IsHover(11) ? "hover" : "")">OK</button>
+        </div>
+    </div>
+</root>
+
+<style>
+    LightRPWireKeypadScreen {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+        LightRPWireKeypadScreen root {
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+    .keypad {
+        width: 100%;
+        height: 100%;
+        background-color: #08080d;
+        border-radius: 28px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-family: Poppins;
+        color: white;
+    }
+
+    .header {
+        font-size: 20px;
+        font-weight: 900;
+        text-align: center;
+        color: white;
+        height: 24px;
+    }
+
+    .screen {
+        width: 100%;
+        height: 46px;
+        background-color: #14141d;
+        border-radius: 10px;
+        border: 3px solid rgba(255, 255, 255, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .screen.success {
+            border-color: rgba(40, 220, 80, 0.95);
+        }
+
+        .screen.failed {
+            border-color: rgba(220, 40, 40, 0.95);
+        }
+
+    .screen-text {
+        font-size: 18px;
+        font-weight: 900;
+        color: #44ff44;
+        text-align: center;
+        letter-spacing: 3px;
+    }
+
+    .screen.failed .screen-text {
+        color: #ff4444;
+        letter-spacing: 1px;
+    }
+
+    .buttons {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-content: flex-start;
+        gap: 4px;
+    }
+
+    button {
+        width: 30%;
+        height: 44px;
+        background-color: #18182b;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 20px;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        button.hover {
+            background-color: #292947;
+            transform: scale(1.04);
+            box-shadow: 0 0 10px rgba(255,255,255,0.25);
+        }
+
+    .enter {
+        background-color: rgb(40, 180, 80);
+        font-size: 16px;
+    }
+
+    .clear {
+        background-color: rgb(180, 50, 50);
+    }
+</style>
+
+@code
+{
+    LightRPWireKeypadComponent Keypad;
+
+    protected override void OnStart()
+    {
+        Keypad = GameObject.Components.GetInParent<LightRPWireKeypadComponent>();
+    }
+
+    protected override void OnUpdate()
+    {
+        if (!Keypad.IsValid())
+            Keypad = GameObject.Components.GetInParent<LightRPWireKeypadComponent>();
+
+        StateHasChanged();
+    }
+
+    protected override int BuildHash()
+    {
+        return HashCode.Combine(
+            Keypad?.HoverIndex ?? -1,
+            Keypad?.EnteredCode ?? "",
+            Keypad?.Title ?? "",
+            Keypad?.Success ?? false,
+            Keypad?.Failed ?? false
+        );
+    }
+
+    bool IsHover(int index)
+    {
+        return Keypad.IsValid() && Keypad.HoverIndex == index;
+    }
+
+    string GetTitle()
+    {
+        if (Keypad.IsValid() && !string.IsNullOrWhiteSpace(Keypad.Title))
+            return Keypad.Title;
+
+        return "LightRP";
+    }
+
+    string GetDisplayText()
+    {
+        if (Keypad.IsValid() && Keypad.Success)
+            return "OPEN";
+
+        if (Keypad.IsValid() && Keypad.Failed)
+            return "DENIED";
+
+        if (!Keypad.IsValid() || string.IsNullOrEmpty(Keypad.EnteredCode))
+            return "----";
+
+        return new string('*', Keypad.EnteredCode.Length);
+    }
+
+    string GetStateClass()
+    {
+        if (Keypad.IsValid() && Keypad.Success)
+            return "success";
+
+        if (Keypad.IsValid() && Keypad.Failed)
+            return "failed";
+
+        return "";
+    }
+}

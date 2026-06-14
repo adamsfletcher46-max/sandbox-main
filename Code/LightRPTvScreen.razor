@@ -1,0 +1,252 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using Sandbox.Npcs
+@using System
+@using System.Linq
+@using System.Threading.Tasks
+@inherits PanelComponent
+
+<root>
+    @if (HasUrl())
+    {
+        <WebPanel @ref="VideoPanel" class="tv-web" Url="@CurrentUrl" />
+    }
+    else
+    {
+        <div class="tv-blank">
+            <div class="tv-icon">📺</div>
+            <div class="tv-title">LightRP TV</div>
+            <div class="tv-subtitle">Use the TV Remote tool to play a YouTube video.</div>
+        </div>
+    }
+</root>
+
+<style>
+    LightRPTvScreen {
+        width: 100%;
+        height: 100%;
+        pointer-events: all;
+    }
+
+        LightRPTvScreen root {
+            width: 100%;
+            height: 100%;
+            pointer-events: all;
+            background-color: #050509;
+            border: 8px solid #111;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+    .tv-web {
+        width: 100%;
+        height: 100%;
+        pointer-events: all;
+    }
+
+    .tv-blank {
+        width: 100%;
+        height: 100%;
+        background-color: #050509;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: Poppins;
+        color: white;
+        gap: 18px;
+        pointer-events: none;
+    }
+
+    .tv-icon {
+        font-size: 92px;
+    }
+
+    .tv-title {
+        font-size: 54px;
+        font-weight: 900;
+        color: #ffffff;
+    }
+
+    .tv-subtitle {
+        font-size: 26px;
+        color: rgba(255,255,255,0.72);
+    }
+</style>
+
+@code
+{
+    WebPanel VideoPanel;
+    string CurrentUrl = "";
+    string CurrentPlaybackKey = "";
+    bool CurrentInAudioRange = true;
+    bool HasSetRangeState;
+    long UnmuteNonce;
+    float NextRangeCheckTime;
+
+    const float AudioHearDistance = 800f;
+    const float AudioHysteresis = 150f;
+    const float RangeCheckInterval = 0.5f;
+
+    protected override void OnUpdate()
+    {
+        base.OnUpdate();
+
+        if (RealTime.Now < NextRangeCheckTime)
+            return;
+
+        NextRangeCheckTime = RealTime.Now + RangeCheckInterval;
+
+        var tv = GetTv();
+
+        if (tv == null)
+            return;
+
+        var playbackKey = GetPlaybackKey(tv);
+        var inAudioRange = IsInAudioRange(tv);
+
+        if (!HasSetRangeState)
+        {
+            HasSetRangeState = true;
+            CurrentInAudioRange = inAudioRange;
+        }
+
+        if (
+            playbackKey == CurrentPlaybackKey &&
+            inAudioRange == CurrentInAudioRange &&
+            !string.IsNullOrWhiteSpace(CurrentUrl)
+        )
+        {
+            return;
+        }
+
+        CurrentPlaybackKey = playbackKey;
+        CurrentInAudioRange = inAudioRange;
+
+        var volume = inAudioRange ? LightRPTvMixer.GetEmbedVolume() : 0;
+
+        CurrentUrl = tv.GetEmbedUrl(volume, true);
+        StateHasChanged();
+
+        // Always queue the fake click when URL changes. If the range lookup was wrong before,
+        // only clicking when "in range" could leave it permanently muted.
+        if (!string.IsNullOrWhiteSpace(CurrentUrl))
+            QueueUnmuteClick();
+    }
+
+    public void ForceRefresh()
+    {
+        var tv = GetTv();
+
+        if (tv == null)
+        {
+            CurrentPlaybackKey = "";
+            CurrentUrl = "";
+            HasSetRangeState = false;
+            CurrentInAudioRange = true;
+            StateHasChanged();
+            return;
+        }
+
+        var inAudioRange = IsInAudioRange(tv);
+
+        HasSetRangeState = true;
+        CurrentInAudioRange = inAudioRange;
+        CurrentPlaybackKey = GetPlaybackKey(tv);
+
+        var volume = inAudioRange ? LightRPTvMixer.GetEmbedVolume() : 0;
+
+        CurrentUrl = tv.GetEmbedUrl(volume, true);
+        StateHasChanged();
+
+        if (!string.IsNullOrWhiteSpace(CurrentUrl))
+            QueueUnmuteClick();
+    }
+
+    string GetPlaybackKey(LightRPTvComponent tv)
+    {
+        return $"{tv.CurrentVideoId}|{tv.CurrentPlaylistId}|{tv.IsPoweredOn}";
+    }
+
+    bool IsInAudioRange(LightRPTvComponent tv)
+    {
+        var listenerPosition = GetLocalListenerPosition();
+
+        // Very important: if we cannot find the local player, do NOT mute.
+        // Otherwise one bad lookup makes the TV silent forever.
+        if (listenerPosition == null)
+            return true;
+
+        var distance = listenerPosition.Value.Distance(tv.GameObject.WorldPosition);
+
+        if (!HasSetRangeState)
+            return distance <= AudioHearDistance;
+
+        if (CurrentInAudioRange)
+            return distance <= AudioHearDistance + AudioHysteresis;
+
+        return distance <= AudioHearDistance - AudioHysteresis;
+    }
+
+    Vector3? GetLocalListenerPosition()
+    {
+        var localSteamId = Connection.Local?.SteamId.ToString();
+
+        if (!string.IsNullOrWhiteSpace(localSteamId))
+        {
+            var player = Game.ActiveScene.GetAllComponents<Player>()
+                .FirstOrDefault(x => x.SteamId.ToString() == localSteamId);
+
+            if (player != null)
+                return player.EyeTransform.Position;
+
+            var data = Game.ActiveScene.GetAllComponents<LightRPData>()
+                .FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+            if (data != null && data.GameObject.IsValid())
+                return data.GameObject.WorldPosition;
+        }
+
+        return null;
+    }
+
+    void QueueUnmuteClick()
+    {
+        UnmuteNonce++;
+        _ = UnmuteAfterDelay(UnmuteNonce);
+    }
+
+    async Task UnmuteAfterDelay(long nonce)
+    {
+        await GameTask.DelayRealtimeSeconds(2.5f);
+
+        if (nonce != UnmuteNonce)
+            return;
+
+        if (VideoPanel == null)
+            return;
+
+        if (!VideoPanel.IsValid())
+            return;
+
+        try
+        {
+            VideoPanel.Surface.TellMouseButton(MouseButtons.Left, true);
+            VideoPanel.Surface.TellMouseButton(MouseButtons.Left, false);
+        }
+        catch
+        {
+        }
+    }
+
+    LightRPTvComponent GetTv()
+    {
+        return GameObject.GetComponentInParent<LightRPTvComponent>();
+    }
+
+    bool HasUrl()
+    {
+        return !string.IsNullOrWhiteSpace(CurrentUrl);
+    }
+}

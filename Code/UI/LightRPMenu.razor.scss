@@ -1,0 +1,3473 @@
+LightRPMenu {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    font-family: Helvetica;
+}
+
+LightRPMenu root {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: all;
+}
+
+LightRPMenu .menu-wrap {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 6%;
+    bottom: 6%;
+    display: flex;
+    flex-direction: row;
+    color: white;
+    pointer-events: all;
+    background-color: rgba(7, 9, 13, 0.88);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 42px rgba(0, 0, 0, 0.88);
+    overflow: hidden;
+}
+
+LightRPMenu .sidebar {
+    width: 280px;
+    height: 100%;
+    flex-shrink: 0;
+    background-color: rgba(8, 10, 14, 0.88);
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+LightRPMenu .brand {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 34px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+}
+
+LightRPMenu .brand-icon {
+    color: #ffb545;
+    text-shadow: 0 0 16px rgba(255, 150, 40, 0.75);
+}
+
+LightRPMenu .profile-card,
+LightRPMenu .nav-list,
+LightRPMenu .page-card,
+LightRPMenu .wealth-card,
+LightRPMenu .actions-card,
+LightRPMenu .report-card,
+LightRPMenu .table {
+    background-color: rgba(14, 18, 25, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+LightRPMenu .profile-card {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .profile-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+LightRPMenu .avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 29px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    flex-shrink: 0;
+}
+
+LightRPMenu .profile-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+LightRPMenu .profile-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    line-height: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .profile-line {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+LightRPMenu .profile-line span {
+    display: flex;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 18px;
+}
+
+LightRPMenu .rank-pill {
+    color: #54ff5f;
+}
+
+LightRPMenu .stat-line {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(8, 11, 16, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 7px;
+    padding: 0 10px;
+}
+
+LightRPMenu .stat-line span {
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+LightRPMenu .stat-line b {
+    color: #39ff55;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+LightRPMenu .nav-list {
+    flex: 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 0;
+}
+
+LightRPMenu .nav-btn {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: none;
+    border-radius: 9px;
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 17px;
+    font-weight: bold;
+    text-align: left;
+    padding: 0 13px;
+    pointer-events: all;
+    transition: all 0.12s ease;
+    flex-shrink: 0;
+}
+
+LightRPMenu .nav-btn span,
+LightRPMenu .nav-icon {
+    width: 24px;
+    font-size: 21px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+LightRPMenu .nav-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: white;
+}
+
+LightRPMenu .nav-btn.active {
+    background-color: rgba(79, 69, 230, 0.90);
+    color: white;
+    box-shadow: 0 0 16px rgba(86, 70, 255, 0.34);
+}
+
+LightRPMenu .nav-btn.admin {
+    color: #ffd166;
+}
+
+LightRPMenu .discord-btn {
+    height: 50px;
+    border: none;
+    border-radius: 9px;
+    background-color: rgba(88, 78, 230, 0.92);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    pointer-events: all;
+    flex-shrink: 0;
+}
+
+LightRPMenu .discord-btn img {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .discord-logo {
+    width: 24px;
+    font-size: 20px;
+    text-align: center;
+}
+
+LightRPMenu .sidebar-footer {
+    height: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 13px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+LightRPMenu .main-shell {
+    flex: 1;
+    height: 100%;
+    padding: 26px;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    position: relative;
+    min-width: 0;
+}
+
+LightRPMenu .close-btn {
+    display: none;
+}
+
+LightRPMenu .content-grid {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    min-width: 0;
+}
+
+LightRPMenu .panel {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+LightRPMenu .jobs-panel {
+    flex: 0 0 44%;
+    min-width: 0;
+}
+
+LightRPMenu .players-panel {
+    flex: 1;
+    min-width: 0;
+}
+
+LightRPMenu .panel-title-row,
+LightRPMenu .page-title-row {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .title-icon {
+    width: 36px;
+    color: white;
+    font-size: 26px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+LightRPMenu .title-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+LightRPMenu .panel-title,
+LightRPMenu .page-title {
+    font-size: 31px;
+    font-weight: bold;
+    color: white;
+    line-height: 34px;
+}
+
+LightRPMenu .panel-subtitle,
+LightRPMenu .page-subtitle {
+    display: flex;
+    font-size: 14px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.65);
+    margin: 0;
+    line-height: 16px;
+}
+
+LightRPMenu .table {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+LightRPMenu .table-head {
+    height: 42px;
+    background-color: rgba(16, 19, 26, 0.98);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .job-head span:nth-child(1) {
+    flex: 1;
+}
+
+LightRPMenu .job-head span:nth-child(2) {
+    width: 86px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+LightRPMenu .job-head span:nth-child(3) {
+    width: 90px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+LightRPMenu .players-head span:nth-child(1) {
+    flex: 1;
+    min-width: 0;
+}
+
+LightRPMenu .players-head span:nth-child(2) {
+    width: 104px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .players-head span:nth-child(3) {
+    width: 126px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .players-head span:nth-child(4) {
+    width: 116px;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+LightRPMenu .job-row {
+    height: 62px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 14px;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    background-color: transparent;
+    color: white;
+    text-align: left;
+    pointer-events: all;
+    transition: all 0.10s ease;
+}
+
+LightRPMenu .job-row:hover,
+LightRPMenu .player-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+LightRPMenu .job-row.selected,
+LightRPMenu .player-row.selected {
+    background: linear-gradient(90deg, rgba(44, 90, 255, 0.95), rgba(83, 61, 190, 0.72));
+}
+
+LightRPMenu .job-icon {
+    width: 40px;
+    height: 32px;
+    font-size: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+LightRPMenu .job-icon.red {
+    color: #ff3b3b;
+}
+
+LightRPMenu .job-icon.blue {
+    color: #337cff;
+}
+
+LightRPMenu .job-icon.yellow {
+    color: #ffc226;
+}
+
+LightRPMenu .job-icon.purple {
+    color: #b65cff;
+}
+
+LightRPMenu .job-icon.grey {
+    color: #d4d9e2;
+}
+
+LightRPMenu .job-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+LightRPMenu .job-main b {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+LightRPMenu .job-main small {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.66);
+}
+
+LightRPMenu .job-count {
+    width: 86px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+LightRPMenu .job-salary {
+    width: 90px;
+    text-align: right;
+    font-size: 15px;
+    font-weight: bold;
+    flex-shrink: 0;
+    color: #39ff55;
+}
+
+LightRPMenu .salary-note {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 16px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 13px;
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+LightRPMenu .salary-note span {
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: #316bff;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+LightRPMenu .player-row {
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 10px;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    background-color: transparent;
+    color: white;
+    text-align: left;
+    font-size: 13px;
+    font-weight: bold;
+    pointer-events: all;
+    transition: all 0.10s ease;
+}
+
+LightRPMenu .player-name-cell,
+LightRPMenu .player-row > span:nth-child(1) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+LightRPMenu .player-name-cell b {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .player-row > span:nth-child(2) {
+    width: 104px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .player-row > span:nth-child(3) {
+    width: 126px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .player-row > span:nth-child(4),
+LightRPMenu .ping-cell {
+    width: 116px;
+    min-width: 116px;
+    max-width: 116px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .mini-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+LightRPMenu .wealth {
+    color: #39ff55;
+}
+
+LightRPMenu .ping-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: visible;
+    color: #39ff55;
+}
+
+LightRPMenu .ping-ms {
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    white-space: nowrap;
+    color: #39ff55;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 16px;
+}
+
+LightRPMenu .signal-bars {
+    width: 28px;
+    height: 18px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .signal-bars i {
+    width: 4px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.18);
+    flex-shrink: 0;
+}
+
+LightRPMenu .signal-bars i:nth-child(1) {
+    height: 5px;
+}
+
+LightRPMenu .signal-bars i:nth-child(2) {
+    height: 8px;
+}
+
+LightRPMenu .signal-bars i:nth-child(3) {
+    height: 12px;
+}
+
+LightRPMenu .signal-bars i:nth-child(4) {
+    height: 16px;
+}
+
+LightRPMenu .signal-bars.signal-1 i:nth-child(1),
+LightRPMenu .signal-bars.signal-2 i:nth-child(1),
+LightRPMenu .signal-bars.signal-2 i:nth-child(2),
+LightRPMenu .signal-bars.signal-3 i:nth-child(1),
+LightRPMenu .signal-bars.signal-3 i:nth-child(2),
+LightRPMenu .signal-bars.signal-3 i:nth-child(3),
+LightRPMenu .signal-bars.signal-4 i:nth-child(1),
+LightRPMenu .signal-bars.signal-4 i:nth-child(2),
+LightRPMenu .signal-bars.signal-4 i:nth-child(3),
+LightRPMenu .signal-bars.signal-4 i:nth-child(4) {
+    background-color: #39ff55;
+}
+
+LightRPMenu .table-footer {
+    height: 46px;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    color: rgba(255, 255, 255, 0.64);
+    font-size: 13px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+LightRPMenu .pages {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+LightRPMenu .pages b {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+LightRPMenu .inspector {
+    width: 230px;
+    height: 100%;
+    flex-shrink: 0;
+    padding: 48px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+LightRPMenu .inspector-avatar {
+    width: 124px;
+    height: 124px;
+    border-radius: 62px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 28px rgba(255, 142, 36, 0.52);
+    flex-shrink: 0;
+}
+
+LightRPMenu .inspector-name {
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    line-height: 25px;
+}
+
+LightRPMenu .steam-id {
+    color: rgba(255, 255, 255, 0.64);
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: -8px;
+    text-align: center;
+}
+
+LightRPMenu .wealth-card {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+LightRPMenu .wealth-card > span {
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: bold;
+    color: white;
+}
+
+LightRPMenu .wealth-card > b {
+    color: #39ff55;
+    font-size: 29px;
+    font-weight: bold;
+    margin: 6px 0 14px 0;
+}
+
+LightRPMenu .wealth-split {
+    width: 100%;
+    display: flex;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+LightRPMenu .wealth-split div {
+    flex: 1;
+    height: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+LightRPMenu .wealth-split div:first-child {
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+LightRPMenu .wealth-split span {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+LightRPMenu .wealth-split b {
+    color: #39ff55;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+LightRPMenu .actions-card,
+LightRPMenu .report-card {
+    width: 100%;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+LightRPMenu .actions-card h3,
+LightRPMenu .report-card h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 4px 0;
+    text-align: left;
+}
+
+LightRPMenu .actions-card button,
+LightRPMenu .report-card button,
+LightRPMenu .admin-actions-panel button,
+LightRPMenu .preset-row button {
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    background-color: rgba(28, 34, 45, 0.92);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12px;
+    font-weight: bold;
+    pointer-events: all;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    position: relative;
+    padding-left: 40px;
+    padding-right: 14px;
+}
+
+LightRPMenu .actions-card button .action-icon {
+    position: absolute;
+    left: 14px;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+LightRPMenu .actions-card button b {
+    flex: none;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+LightRPMenu .actions-card .danger,
+LightRPMenu .report-card button:nth-child(2),
+LightRPMenu .report-card button:nth-child(3) {
+    background-color: rgba(85, 28, 28, 0.82);
+    color: #ff7777;
+}
+
+LightRPMenu .page-card {
+    flex: 1;
+    height: 100%;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+LightRPMenu .news-grid,
+LightRPMenu .market-grid {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    min-height: 0;
+}
+
+LightRPMenu .news-card,
+LightRPMenu .market-card {
+    width: 250px;
+    height: 138px;
+    border-radius: 12px;
+    background-color: rgba(18, 24, 32, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-weight: bold;
+}
+
+LightRPMenu .news-card.large {
+    width: 520px;
+}
+
+LightRPMenu .news-card span {
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+}
+
+LightRPMenu .news-card b,
+LightRPMenu .market-card {
+    color: white;
+    font-size: 20px;
+}
+
+LightRPMenu .news-card p {
+    color: rgba(255,255,255,0.66);
+    font-size: 14px;
+    line-height: 19px;
+}
+
+LightRPMenu .market-card {
+    align-items: center;
+    justify-content: center;
+}
+
+LightRPMenu .market-card b {
+    color: #39ff55;
+}
+
+LightRPMenu .rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: scroll;
+}
+
+LightRPMenu .rule-card {
+    min-height: 74px;
+    border-radius: 12px;
+    background-color: rgba(18, 24, 32, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 14px;
+    display: flex;
+    gap: 14px;
+}
+
+LightRPMenu .rule-card > b {
+    color: #39ff55;
+    font-size: 18px;
+}
+
+LightRPMenu .rule-card span {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+LightRPMenu .rule-card small {
+    display: flex;
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 14px;
+}
+
+LightRPMenu .admin-layout {
+    flex: 1;
+    display: flex;
+    gap: 14px;
+    min-height: 0;
+}
+
+LightRPMenu .admin-table {
+    flex: 1;
+    min-height: 0;
+}
+
+LightRPMenu .admin-actions-panel {
+    width: 245px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+LightRPMenu .admin-actions-panel h3 {
+    color: white;
+    font-size: 18px;
+    margin: 0 0 6px 0;
+    text-align: center;
+}
+
+LightRPMenu .preset-row {
+    display: flex;
+    gap: 7px;
+}
+
+LightRPMenu .preset-row.vertical {
+    flex-direction: column;
+}
+
+LightRPMenu .preset-row button {
+    flex: 1;
+    height: 34px;
+    font-size: 12px;
+}
+
+LightRPMenu .job-thief {
+    color: #ff3b3b;
+}
+
+LightRPMenu .job-police {
+    color: #2e9cff;
+}
+
+LightRPMenu .job-medic {
+    color: #ff4747;
+}
+
+LightRPMenu .job-mayor {
+    color: #b55cff;
+}
+
+LightRPMenu .job-citizen {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+/* V3 admin tab styling fix. Add this to the bottom of your live LightRPMenu.razor.scss or merge into it. */
+
+LightRPMenu .admin-page-fixed {
+    flex: 1;
+    height: 100%;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+LightRPMenu .admin-layout-fixed {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    min-height: 0;
+    min-width: 0;
+}
+
+LightRPMenu .admin-player-section {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+}
+
+LightRPMenu .admin-control-section {
+    width: 300px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-table-fixed {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-head {
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+}
+
+LightRPMenu .admin-head span:nth-child(1) {
+    flex: 1;
+    min-width: 0;
+}
+
+LightRPMenu .admin-head span:nth-child(2) {
+    width: 110px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .admin-head span:nth-child(3),
+LightRPMenu .admin-head span:nth-child(4) {
+    width: 110px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+LightRPMenu .admin-player-row {
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 12px;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    background-color: transparent;
+    color: white;
+    text-align: left;
+    font-size: 13px;
+    font-weight: bold;
+    pointer-events: all;
+}
+
+LightRPMenu .admin-player-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+LightRPMenu .admin-player-row.selected {
+    background: linear-gradient(90deg, rgba(44, 90, 255, 0.95), rgba(83, 61, 190, 0.72));
+}
+
+LightRPMenu .admin-player-name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-player-name b {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .admin-player-row > span:nth-child(2) {
+    width: 110px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .admin-player-row > span:nth-child(3),
+LightRPMenu .admin-player-row > span:nth-child(4) {
+    width: 110px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+LightRPMenu .admin-target-card,
+LightRPMenu .admin-button-card {
+    width: 100%;
+    flex-shrink: 0;
+    background-color: rgba(14, 18, 25, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+LightRPMenu .admin-target-card {
+    min-height: 112px;
+}
+
+LightRPMenu .target-name {
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .target-steam {
+    font-size: 11px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.58);
+    text-align: center;
+}
+
+LightRPMenu .target-money {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(8, 11, 16, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px;
+    padding: 0 9px;
+}
+
+LightRPMenu .target-money span {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+LightRPMenu .target-money b {
+    color: #39ff55;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+LightRPMenu .admin-button-card h3 {
+    font-size: 15px;
+    font-weight: bold;
+    color: white;
+    margin: 0;
+    text-align: left;
+}
+
+LightRPMenu .admin-preset-grid,
+LightRPMenu .admin-reason-grid,
+LightRPMenu .admin-two-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 7px;
+    width: 100%;
+}
+
+LightRPMenu .admin-reason-grid {
+    flex-direction: column;
+}
+
+LightRPMenu .admin-preset-grid button,
+LightRPMenu .admin-reason-grid button,
+LightRPMenu .admin-two-buttons button {
+    height: 36px;
+    flex: 1;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    background-color: rgba(28, 34, 45, 0.92);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12px;
+    font-weight: bold;
+    pointer-events: all;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+LightRPMenu .admin-preset-grid button.active,
+LightRPMenu .admin-reason-grid button.active {
+    background-color: rgba(79, 69, 230, 0.90);
+    color: white;
+}
+
+LightRPMenu .admin-two-buttons button.danger {
+    background-color: rgba(85, 28, 28, 0.82);
+    color: #ff7777;
+}
+
+LightRPMenu .admin-two-buttons button:hover,
+LightRPMenu .admin-preset-grid button:hover,
+LightRPMenu .admin-reason-grid button:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+LightRPMenu .admin-two-buttons button.danger:hover {
+    background-color: rgba(120, 35, 35, 0.90);
+}
+
+/*
+    LightRPMenu V3.7 formatted admin/report/input fix.
+    Put this at the bottom of your current LightRPMenu.razor.scss.
+    This is formatted properly, not minified.
+*/
+
+LightRPMenu .content-area {
+    flex: 1;
+    height: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-page-fixed {
+    flex: 1;
+    height: 100%;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-layout-fixed,
+LightRPMenu .admin-v37-grid {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-player-section,
+LightRPMenu .admin-v37-players {
+    width: 360px;
+    min-width: 360px;
+    max-width: 360px;
+    height: 100%;
+    display: flex;
+    flex-shrink: 0;
+    min-height: 0;
+}
+
+LightRPMenu .admin-control-section,
+LightRPMenu .admin-v37-controls {
+    width: 300px;
+    min-width: 300px;
+    max-width: 300px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+}
+
+LightRPMenu .admin-reports-section,
+LightRPMenu .admin-v37-reports {
+    width: 330px;
+    min-width: 330px;
+    max-width: 330px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+LightRPMenu .admin-table-fixed {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-head,
+LightRPMenu .admin-head-v37 {
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+}
+
+LightRPMenu .admin-head span:nth-child(1),
+LightRPMenu .admin-head-v37 span:nth-child(1) {
+    flex: 1;
+    min-width: 0;
+}
+
+LightRPMenu .admin-head span:nth-child(2),
+LightRPMenu .admin-head-v37 span:nth-child(2) {
+    width: 90px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+LightRPMenu .admin-head span:nth-child(3),
+LightRPMenu .admin-head span:nth-child(4) {
+    display: none;
+}
+
+LightRPMenu .admin-player-row {
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 12px;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    background-color: transparent;
+    color: white;
+    text-align: left;
+    font-size: 13px;
+    font-weight: bold;
+    pointer-events: all;
+}
+
+LightRPMenu .admin-player-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+LightRPMenu .admin-player-row.selected {
+    background: linear-gradient(90deg, rgba(44, 90, 255, 0.95), rgba(83, 61, 190, 0.72));
+}
+
+LightRPMenu .admin-player-name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-player-name b {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .admin-player-row > span:nth-child(2) {
+    width: 90px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+LightRPMenu .admin-player-row > span:nth-child(3),
+LightRPMenu .admin-player-row > span:nth-child(4) {
+    display: none;
+}
+
+LightRPMenu .admin-target-card,
+LightRPMenu .admin-button-card,
+LightRPMenu .admin-box {
+    width: 100%;
+    flex-shrink: 0;
+    background-color: rgba(14, 18, 25, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+LightRPMenu .target-name {
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .target-steam {
+    font-size: 11px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.58);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .target-money {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(8, 11, 16, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px;
+    padding: 0 9px;
+}
+
+LightRPMenu .target-money span {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+LightRPMenu .target-money b {
+    color: #39ff55;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+LightRPMenu .admin-button-card h3,
+LightRPMenu .admin-box h3 {
+    font-size: 15px;
+    font-weight: bold;
+    color: white;
+    margin: 0;
+    text-align: left;
+}
+
+LightRPMenu .admin-input {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+    background-color: rgba(8, 11, 16, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 0 12px;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: all;
+}
+
+LightRPMenu .admin-preset-grid,
+LightRPMenu .admin-reason-grid,
+LightRPMenu .admin-two-buttons,
+LightRPMenu .admin-button-row {
+    display: flex;
+    flex-direction: row;
+    gap: 7px;
+    width: 100%;
+}
+
+LightRPMenu .admin-two-buttons button,
+LightRPMenu .admin-button-row button,
+LightRPMenu .admin-preset-grid button,
+LightRPMenu .admin-reason-grid button {
+    height: 36px;
+    flex: 1;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    background-color: rgba(28, 34, 45, 0.92);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12px;
+    font-weight: bold;
+    pointer-events: all;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+LightRPMenu .admin-two-buttons button:hover,
+LightRPMenu .admin-button-row button:hover,
+LightRPMenu .admin-preset-grid button:hover,
+LightRPMenu .admin-reason-grid button:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+LightRPMenu .admin-two-buttons button.danger,
+LightRPMenu .admin-button-row button.danger {
+    background-color: rgba(85, 28, 28, 0.82);
+    color: #ff7777;
+}
+
+LightRPMenu .reports-card,
+LightRPMenu .reports-box {
+    height: auto;
+    max-height: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .reports-scroll {
+    height: 230px;
+    min-height: 120px;
+    max-height: 230px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: scroll;
+    padding-right: 4px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .report-row {
+    min-height: 72px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background-color: rgba(18,24,32,0.92);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    color: white;
+    pointer-events: all;
+    flex-shrink: 0;
+}
+
+LightRPMenu .report-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+LightRPMenu .report-row.selected {
+    background: linear-gradient(90deg, rgba(44, 90, 255, 0.95), rgba(83, 61, 190, 0.72));
+}
+
+LightRPMenu .report-row b {
+    font-size: 13px;
+    font-weight: bold;
+    color: white;
+}
+
+LightRPMenu .report-row span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.70);
+}
+
+LightRPMenu .report-row small {
+    font-size: 12px;
+    color: #ffcc66;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .empty-reports {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+LightRPMenu .selected-report-card {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .selected-report-card b {
+    color: white;
+    font-size: 14px;
+}
+
+LightRPMenu .selected-report-card span {
+    color: rgba(255,255,255,0.75);
+    font-size: 12px;
+}
+
+LightRPMenu .selected-report-card small {
+    color: #ffcc66;
+    font-size: 12px;
+}
+
+LightRPMenu .admin-popup,
+LightRPMenu .player-popup {
+    position: absolute;
+    left: 50%;
+    top: 7%;
+    transform: translateX(-50%);
+    min-width: 360px;
+    max-width: 720px;
+    min-height: 54px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    background-color: rgba(8, 13, 22, 0.96);
+    border: 2px solid rgba(255, 198, 70, 0.95);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    pointer-events: none;
+}
+/* V3.9 full admin input/report/custom ban fixes - safe S&box SCSS */
+
+LightRPMenu .modal-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.25);
+    z-index: 999;
+    pointer-events: all;
+}
+
+LightRPMenu .admin-layout-fixed,
+LightRPMenu .admin-layout-v36 {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-player-section,
+LightRPMenu .admin-player-section-small {
+    width: 290px;
+    min-width: 290px;
+    max-width: 290px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+}
+
+LightRPMenu .admin-control-section,
+LightRPMenu .admin-control-wide {
+    width: 260px;
+    min-width: 260px;
+    max-width: 260px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+}
+
+LightRPMenu .admin-reports-section {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+LightRPMenu .admin-table-fixed {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-head span:nth-child(1),
+LightRPMenu .admin-head-small span:nth-child(1) {
+    flex: 1;
+    min-width: 0;
+}
+
+LightRPMenu .admin-head span:nth-child(2),
+LightRPMenu .admin-head-small span:nth-child(2) {
+    width: 80px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+LightRPMenu .admin-head span:nth-child(3),
+LightRPMenu .admin-head span:nth-child(4) {
+    display: none;
+}
+
+LightRPMenu .admin-player-row > span:nth-child(2),
+LightRPMenu .admin-player-row-small > span:nth-child(2) {
+    width: 80px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+LightRPMenu .admin-player-row > span:nth-child(3),
+LightRPMenu .admin-player-row > span:nth-child(4) {
+    display: none;
+}
+
+LightRPMenu .admin-input,
+LightRPMenu TextEntry.admin-input {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(7, 10, 15, 0.95);
+    color: white;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: all;
+}
+
+LightRPMenu .report-text-entry,
+LightRPMenu TextEntry.report-text-entry {
+    height: 120px;
+    min-height: 120px;
+    padding: 10px 12px;
+}
+
+LightRPMenu .reports-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .reports-scroll {
+    flex: 1;
+    min-height: 0;
+    max-height: 100%;
+    height: auto;
+    overflow-y: scroll;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+}
+
+LightRPMenu .modal-backdrop .report-popup,
+LightRPMenu .modal-backdrop .ban-popup {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 380px;
+    background-color: rgba(12, 16, 24, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 1001;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.60);
+    pointer-events: all;
+}
+
+LightRPMenu .report-popup h2,
+LightRPMenu .ban-popup h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+}
+
+LightRPMenu .report-popup span,
+LightRPMenu .ban-popup span {
+    color: rgba(255, 255, 255, 0.70);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+LightRPMenu .report-popup-buttons,
+LightRPMenu .ban-popup-buttons,
+LightRPMenu .ban-time-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+
+LightRPMenu .report-popup-buttons button,
+LightRPMenu .ban-popup-buttons button,
+LightRPMenu .ban-time-grid button {
+    height: 38px;
+    width: 48%;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    background-color: rgba(28, 34, 45, 0.92);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12px;
+    font-weight: bold;
+    pointer-events: all;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+LightRPMenu .report-popup-buttons button:hover,
+LightRPMenu .ban-popup-buttons button:hover,
+LightRPMenu .ban-time-grid button:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+LightRPMenu .report-popup-buttons button.danger,
+LightRPMenu .ban-popup-buttons button.danger,
+LightRPMenu .ban-time-grid button.danger {
+    background-color: rgba(85, 28, 28, 0.82);
+    color: #ff7777;
+}
+
+LightRPMenu .ban-time-grid button.selected {
+    background-color: rgba(79, 69, 230, 0.90);
+    color: white;
+}
+
+
+/* V42 final admin spacing + report Other TextEntry fix */
+LightRPMenu .admin-layout-fixed,
+LightRPMenu .admin-layout-v36 {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-player-section,
+LightRPMenu .admin-player-section-small {
+    width: 290px;
+    min-width: 290px;
+    max-width: 290px;
+    flex: 0 0 290px;
+}
+
+LightRPMenu .admin-control-section,
+LightRPMenu .admin-control-wide {
+    width: 270px;
+    min-width: 270px;
+    max-width: 270px;
+    flex: 0 0 270px;
+}
+
+LightRPMenu .admin-reports-section {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-reports-section .reports-card {
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-reports-section .reports-scroll {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: scroll;
+}
+
+LightRPMenu .report-text-entry,
+LightRPMenu TextEntry.report-text-entry {
+    height: 46px;
+    min-height: 46px;
+    width: 100%;
+    pointer-events: all;
+}
+
+
+/* V43 final admin space fix: make the Open Reports column fill the empty right side. */
+LightRPMenu .admin-page-fixed {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+LightRPMenu .admin-layout-fixed,
+LightRPMenu .admin-layout-v36 {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-player-section,
+LightRPMenu .admin-player-section-small {
+    flex: 0 0 290px;
+    width: 290px;
+    min-width: 290px;
+    max-width: 290px;
+}
+
+LightRPMenu .admin-control-section,
+LightRPMenu .admin-control-wide {
+    flex: 0 0 270px;
+    width: 270px;
+    min-width: 270px;
+    max-width: 270px;
+}
+
+LightRPMenu .admin-reports-section {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-reports-section .reports-card,
+LightRPMenu .reports-card {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+LightRPMenu .admin-reports-section .reports-scroll,
+LightRPMenu .reports-scroll {
+    flex: 1 1 auto;
+    height: auto;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: scroll;
+}
+
+LightRPMenu .report-text-entry,
+LightRPMenu TextEntry.report-text-entry {
+    width: 100%;
+    height: 70px;
+    min-height: 70px;
+    pointer-events: all;
+    cursor: text;
+}
+
+/* V44 final SCSS-only fixes
+   - expands the Admin page reports section to fill the unused right-side space
+   - removes transform-based centering from popups to reduce blurry text
+   - fixes report action button text being off-centre
+*/
+
+LightRPMenu .admin-page-fixed {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 24px;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-layout-fixed,
+LightRPMenu .admin-layout-v36 {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    overflow: hidden;
+}
+
+LightRPMenu .admin-player-section,
+LightRPMenu .admin-player-section-small {
+    flex: 0 0 290px;
+    width: 290px;
+    min-width: 290px;
+    max-width: 290px;
+}
+
+LightRPMenu .admin-control-section,
+LightRPMenu .admin-control-wide {
+    flex: 0 0 270px;
+    width: 500px;
+    min-width: 270px;
+    max-width: 270px;
+}
+
+LightRPMenu .admin-reports-section {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+LightRPMenu .admin-reports-section .reports-card,
+LightRPMenu .reports-card {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+LightRPMenu .admin-reports-section .reports-scroll,
+LightRPMenu .reports-scroll {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: scroll;
+}
+
+/* The generic report-card button rule had icon padding, which made the report buttons look off-centre. */
+LightRPMenu .report-card button {
+    padding-left: 14px;
+    padding-right: 14px;
+    justify-content: center;
+    text-align: center;
+}
+
+LightRPMenu .report-card button b {
+    width: 100%;
+    text-align: center;
+}
+
+LightRPMenu .report-popup-buttons button,
+LightRPMenu .ban-popup-buttons button,
+LightRPMenu .selected-report-card button {
+    padding-left: 12px;
+    padding-right: 12px;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Avoid transform-centering on modal boxes because it can render text slightly blurry in S&box UI. */
+LightRPMenu .modal-backdrop .report-popup {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: none;
+    margin-left: -190px;
+    margin-top: -115px;
+    width: 380px;
+    min-height: 230px;
+    opacity: 1;
+}
+
+LightRPMenu .modal-backdrop .ban-popup {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: none;
+    margin-left: -190px;
+    margin-top: -150px;
+    width: 380px;
+    opacity: 1;
+}
+
+LightRPMenu .report-popup h2,
+LightRPMenu .report-popup span,
+LightRPMenu .report-popup TextEntry,
+LightRPMenu .report-popup .report-text-entry,
+LightRPMenu .report-popup button {
+    opacity: 1;
+    text-shadow: none;
+}
+
+LightRPMenu .report-text-entry,
+LightRPMenu TextEntry.report-text-entry {
+    height: 70px;
+    min-height: 70px;
+    width: 100%;
+    pointer-events: all;
+    cursor: text;
+}
+
+/* LightRP Player List Forum Rank Restore */
+LightRPMenu .rank-cell {
+    width: 104px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+}
+
+LightRPMenu .forum-rank {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+/* LightRP Player List Perfect Alignment */
+LightRPMenu .players-head,
+LightRPMenu .player-row {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+LightRPMenu .players-head span:nth-child(1),
+LightRPMenu .player-name-cell {
+    flex: 1;
+    min-width: 0;
+}
+
+LightRPMenu .players-head span:nth-child(2),
+LightRPMenu .player-row .rank-cell {
+    width: 92px;
+    min-width: 92px;
+    max-width: 92px;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+LightRPMenu .players-head span:nth-child(3),
+LightRPMenu .player-row > span:nth-child(3) {
+    width: 104px;
+    min-width: 104px;
+    max-width: 104px;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+LightRPMenu .players-head span:nth-child(4),
+LightRPMenu .player-row .wealth {
+    width: 126px;
+    min-width: 126px;
+    max-width: 126px;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+LightRPMenu .players-head span:nth-child(5),
+LightRPMenu .player-row .ping-cell {
+    width: 116px;
+    min-width: 116px;
+    max-width: 116px;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+LightRPMenu .rank-cell {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+}
+
+LightRPMenu .forum-rank {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 10px rgba(0,0,0,0.8);
+}
+
+/* LightRP Admin TextEntry and Report Popup Restore */
+LightRPMenu TextEntry.admin-input {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background-color: rgba(7,10,15,0.95);
+    color: white;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: all;
+    cursor: text;
+    user-select: text;
+}
+
+LightRPMenu TextEntry.admin-input .placeholder {
+    color: rgba(255,255,255,0.42);
+}
+
+LightRPMenu .modal-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+    pointer-events: all;
+    background-color: rgba(0,0,0,0.28);
+}
+
+LightRPMenu .modal-backdrop .report-popup {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 420px;
+    background-color: rgba(12,16,24,0.98);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 1001;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.65);
+    pointer-events: all;
+}
+
+LightRPMenu .report-popup h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+}
+
+LightRPMenu .report-popup span {
+    color: rgba(255,255,255,0.70);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+LightRPMenu .report-text-entry,
+LightRPMenu TextEntry.report-text-entry {
+    height: 110px;
+    min-height: 110px;
+    padding: 10px 12px;
+}
+
+LightRPMenu .report-popup-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    width: 100%;
+}
+
+LightRPMenu .report-popup-buttons button {
+    height: 42px;
+    flex: 1;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 9px;
+    background-color: rgba(28,34,45,0.95);
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    pointer-events: all;
+}
+
+LightRPMenu .report-popup-buttons button:hover {
+    background-color: rgba(67,73,255,0.85);
+}
+
+LightRPMenu .report-popup-buttons button.danger {
+    background-color: rgba(120,35,35,0.90);
+}
+
+LightRPMenu .report-popup-buttons button.danger:hover {
+    background-color: rgba(170,45,45,0.95);
+}
+
+/* LightRP Build Access Hammer Button */
+LightRPMenu .build-access-button {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    margin-left: 8px;
+    margin-right: 2px;
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background-color: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.75);
+    font-size: 14px;
+    font-weight: bold;
+    align-items: center;
+    justify-content: center;
+    pointer-events: all;
+    flex-shrink: 0;
+}
+
+LightRPMenu .build-access-button:hover {
+    background-color: rgba(255,255,255,0.15);
+    color: white;
+}
+
+LightRPMenu .build-access-button.enabled {
+    background-color: rgba(57,255,85,0.16);
+    border-color: rgba(57,255,85,0.42);
+    color: #39ff55;
+    box-shadow: 0 0 16px rgba(57,255,85,0.16);
+}
+
+/* LightRP perfect player table alignment with hammer button */
+LightRPMenu .players-head,
+LightRPMenu .player-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 10px;
+    padding-right: 10px;
+    box-sizing: border-box;
+}
+
+LightRPMenu .players-head span:nth-child(1),
+LightRPMenu .player-row .player-name-cell {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+LightRPMenu .players-head span:nth-child(2),
+LightRPMenu .player-row .rank-cell {
+    flex: 0 0 92px;
+    width: 92px;
+    min-width: 92px;
+    max-width: 92px;
+}
+
+LightRPMenu .players-head span:nth-child(3),
+LightRPMenu .player-row > span:nth-child(3) {
+    flex: 0 0 104px;
+    width: 104px;
+    min-width: 104px;
+    max-width: 104px;
+}
+
+LightRPMenu .players-head span:nth-child(4),
+LightRPMenu .player-row .wealth {
+    flex: 0 0 126px;
+    width: 126px;
+    min-width: 126px;
+    max-width: 126px;
+}
+
+LightRPMenu .players-head span:nth-child(5),
+LightRPMenu .player-row .ping-cell {
+    flex: 0 0 132px;
+    width: 132px;
+    min-width: 132px;
+    max-width: 132px;
+}
+
+
+/* hammer button */
+LightRPMenu .player-row .build-access-button {
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    max-width: 34px;
+    margin-left: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* invisible header spacer so columns line up perfectly */
+LightRPMenu .players-head::after {
+    content: "";
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    max-width: 34px;
+}
+
+.governance-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.vote-results {
+    display: flex;
+    gap: 16px;
+}
+
+.vote-box {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.vote-box b {
+    font-size: 32px;
+}
+
+.vote-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.vote-buttons button,
+.start-election-button {
+    height: 48px;
+    border-radius: 14px;
+}
+
+.government-laws {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.law-card {
+    background: rgba(255,255,255,0.04);
+    border-radius: 16px;
+    padding: 18px;
+}
+
+
+/* Governance page polish */
+.governance-table {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+}
+
+.governance-election-card,
+.governance-info-card,
+.governance-laws-card {
+    background-color: rgba(10, 12, 18, 0.74);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+}
+
+.governance-election-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.governance-election-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.governance-election-top > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.governance-label {
+    color: rgba(255,255,255,0.45);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.governance-election-top b {
+    color: white;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.governance-election-top small {
+    color: rgba(255,255,255,0.62);
+    font-size: 14px;
+}
+
+.governance-election-badge {
+    min-width: 64px;
+    height: 26px;
+    border-radius: 999px;
+    background-color: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.governance-election-badge.active {
+    background-color: rgba(68,255,68,0.14);
+    color: #44ff44;
+    border-color: rgba(68,255,68,0.28);
+}
+
+.governance-vote-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.governance-vote-button {
+    flex: 1;
+    height: 84px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 14px;
+    background-color: rgba(255,255,255,0.045);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 14px 16px;
+    gap: 6px;
+    color: white;
+}
+
+.governance-vote-button span {
+    font-size: 13px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.72);
+}
+
+.governance-vote-button b {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 34px;
+}
+
+.governance-vote-button.yes {
+    border-color: rgba(68,255,122,0.24);
+    background: linear-gradient(180deg, rgba(68,255,122,0.11), rgba(68,255,122,0.035));
+}
+
+.governance-vote-button.yes b {
+    color: #43ff7a;
+}
+
+.governance-vote-button.no {
+    border-color: rgba(255,95,95,0.24);
+    background: linear-gradient(180deg, rgba(255,95,95,0.11), rgba(255,95,95,0.035));
+}
+
+.governance-vote-button.no b {
+    color: #ff5f5f;
+}
+
+.governance-vote-button:hover {
+    transform: scale(1.015);
+    background-color: rgba(255,255,255,0.08);
+}
+
+.start-election-btn {
+    height: 58px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #5865f2, #3144d8);
+    color: white;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    box-shadow: 0 10px 28px rgba(49,68,216,0.24);
+}
+
+.start-election-btn:hover {
+    transform: scale(1.012);
+    box-shadow: 0 12px 34px rgba(49,68,216,0.34);
+}
+
+.apply-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: rgba(255,255,255,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.apply-copy {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+}
+
+.apply-copy b {
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.apply-copy small {
+    color: rgba(255,255,255,0.66);
+    font-size: 11px;
+}
+
+.apply-arrow {
+    font-size: 24px;
+    font-weight: 900;
+}
+
+.governance-status {
+    min-height: 34px;
+    border-radius: 10px;
+    background-color: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.governance-info-row {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.governance-info-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.governance-info-card span,
+.governance-laws-card span {
+    color: rgba(255,255,255,0.58);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.governance-info-card b {
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.governance-info-card small {
+    color: rgba(255,255,255,0.44);
+    font-size: 11px;
+}
+
+.governance-laws-card {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.laws-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.laws-title-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.laws-title-row b {
+    color: white;
+    font-size: 20px;
+    font-weight: 900;
+}
+
+.laws-title-row small {
+    color: rgba(255,255,255,0.45);
+    font-size: 12px;
+}
+
+.law-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.law-row {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.055);
+}
+
+.law-row b {
+    width: 28px;
+    height: 24px;
+    border-radius: 8px;
+    background-color: rgba(88,101,242,0.18);
+    color: #93a0ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.law-row span {
+    color: rgba(255,255,255,0.72);
+    font-size: 13px;
+    text-transform: none;
+    font-weight: 700;
+}
+
+.empty-governance-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 430px;
+    padding: 18px;
+}
+
+.empty-governance-card {
+    width: 70%;
+    border: 1px dashed rgba(255,255,255,0.12);
+    background-color: rgba(255,255,255,0.025);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    text-align: center;
+}
+
+.empty-governance-card b {
+    color: white;
+    font-size: 20px;
+    font-weight: 900;
+}
+
+.empty-governance-card span {
+    color: rgba(255,255,255,0.48);
+    font-size: 14px;
+}
+
+
+/* Mayor control editor */
+.mayor-control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+}
+
+.mayor-control-card {
+    background-color: rgba(10, 12, 18, 0.74);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mayor-control-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mayor-control-title b {
+    color: white;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.mayor-control-title span {
+    color: rgba(255,255,255,0.48);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mayor-tax-input,
+.mayor-laws-input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background-color: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.mayor-laws-input {
+    min-height: 120px;
+    padding: 12px;
+}
+
+.tax-presets {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.tax-presets button {
+    flex: 1;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background-color: rgba(88,101,242,0.16);
+    color: #93a0ff;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.tax-presets button:hover {
+    background-color: rgba(88,101,242,0.28);
+}
+
+.laws-editor-card {
+    min-height: 300px;
+}
+
+.law-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.law-preview-row {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.055);
+}
+
+.law-preview-row b {
+    width: 28px;
+    height: 24px;
+    border-radius: 8px;
+    background-color: rgba(88,101,242,0.18);
+    color: #93a0ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.law-preview-row span {
+    color: rgba(255,255,255,0.72);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.save-mayor-controls {
+    height: 56px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #43ff7a, #19a94d);
+    color: #07110a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 900;
+    box-shadow: 0 10px 28px rgba(25,169,77,0.22);
+}
+
+.save-mayor-controls:hover {
+    transform: scale(1.012);
+    box-shadow: 0 12px 34px rgba(25,169,77,0.32);
+}
+
+
+.force-close-menu {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    z-index: 1000;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    background-color: rgba(10, 12, 18, 0.85);
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.force-close-menu:hover {
+    background-color: rgba(88,101,242,0.35);
+    color: white;
+}
+
+.tax-presets-large {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tax-presets-large button {
+    width: 30%;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background-color: rgba(88,101,242,0.16);
+    color: #93a0ff;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.tax-presets-large button:hover,
+.tax-presets-large button.selected {
+    background-color: rgba(88,101,242,0.95);
+    color: white;
+}
+
+.mayor-law-input-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mayor-law-input-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.mayor-law-input-row > b {
+    width: 32px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: rgba(88,101,242,0.18);
+    color: #93a0ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.mayor-law-line-input {
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    background-color: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.tax-presets button,
+.tax-presets-large button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.treasury-card {
+    height: 86px;
+    background: linear-gradient(135deg, rgba(67, 255, 122, 0.16), rgba(67, 255, 122, 0.05));
+    border: 1px solid rgba(67, 255, 122, 0.22);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.treasury-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.treasury-card span {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.treasury-card b {
+    color: #43ff7a;
+    font-size: 28px;
+    font-weight: 900;
+}
+
+.treasury-card small {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* LightRP Market + Inventory Current Menu */
+LightRPMenu .market-page,
+LightRPMenu .inventory-page {
+    overflow: hidden;
+}
+
+LightRPMenu .printer-market-grid,
+LightRPMenu .inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+LightRPMenu .printer-market-card,
+LightRPMenu .inventory-item-card {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 230px;
+}
+
+LightRPMenu .printer-market-card.standard,
+LightRPMenu .inventory-item-card.standard {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+LightRPMenu .printer-market-card.gold,
+LightRPMenu .inventory-item-card.gold {
+    border-color: rgba(255, 205, 70, 0.28);
+    background: linear-gradient(180deg, rgba(255, 205, 70, 0.09), rgba(255, 255, 255, 0.035));
+}
+
+LightRPMenu .printer-market-card.diamond,
+LightRPMenu .inventory-item-card.diamond {
+    border-color: rgba(70, 220, 255, 0.3);
+    background: linear-gradient(180deg, rgba(70, 220, 255, 0.09), rgba(255, 255, 255, 0.035));
+}
+
+LightRPMenu .printer-market-card.void,
+LightRPMenu .inventory-item-card.void {
+    border-color: rgba(180, 90, 255, 0.35);
+    background: linear-gradient(180deg, rgba(180, 90, 255, 0.11), rgba(255, 255, 255, 0.035));
+}
+
+LightRPMenu .printer-card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+LightRPMenu .printer-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .printer-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+LightRPMenu .printer-copy h2 {
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 900;
+    margin: 0;
+}
+
+LightRPMenu .printer-copy p {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0;
+}
+
+LightRPMenu .printer-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+LightRPMenu .printer-stats div {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 13px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+LightRPMenu .printer-stats span,
+LightRPMenu .inventory-amount {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+LightRPMenu .printer-stats b {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+LightRPMenu .printer-buy-row {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+LightRPMenu .printer-price {
+    color: #43ff7a;
+    font-size: 26px;
+    font-weight: 900;
+}
+
+LightRPMenu .printer-buy-button,
+LightRPMenu .printer-use-button {
+    height: 46px;
+    min-width: 128px;
+    border: 1px solid rgba(67, 255, 122, 0.22);
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(67, 255, 122, 0.16), rgba(67, 255, 122, 0.05));
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+LightRPMenu .printer-buy-button:hover,
+LightRPMenu .printer-use-button:hover {
+    background: linear-gradient(135deg, rgba(67, 255, 122, 0.24), rgba(67, 255, 122, 0.08));
+}
+
+LightRPMenu .inventory-empty {
+    height: 360px;
+    border-radius: 18px;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.025);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+}
+
+LightRPMenu .inventory-empty b {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 900;
+}
+
+LightRPMenu .inventory-empty span {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* LightRP Market + Inventory */
+
+LightRPMenu .market-page,
+LightRPMenu .inventory-page {
+    overflow: hidden;
+}
+
+LightRPMenu .printer-market-grid,
+LightRPMenu .inventory-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+    width: 100%;
+}
+
+LightRPMenu .printer-market-card,
+LightRPMenu .inventory-item-card {
+    width: 24%;
+    min-width: 24%;
+    max-width: 24%;
+    height: 255px;
+    min-height: 255px;
+    max-height: 255px;
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: rgba(255,255,255,0.045);
+    border: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden;
+}
+
+LightRPMenu .printer-market-card.standard,
+LightRPMenu .inventory-item-card.standard {
+    border-color: rgba(255,255,255,0.1);
+}
+
+LightRPMenu .printer-market-card.gold,
+LightRPMenu .inventory-item-card.gold {
+    border-color: rgba(255,205,70,0.28);
+    background: linear-gradient(180deg, rgba(255,205,70,0.09), rgba(255,255,255,0.035));
+}
+
+LightRPMenu .printer-market-card.diamond,
+LightRPMenu .inventory-item-card.diamond {
+    border-color: rgba(70,220,255,0.3);
+    background: linear-gradient(180deg, rgba(70,220,255,0.09), rgba(255,255,255,0.035));
+}
+
+LightRPMenu .printer-market-card.void,
+LightRPMenu .inventory-item-card.void {
+    border-color: rgba(180,90,255,0.35);
+    background: linear-gradient(180deg, rgba(180,90,255,0.11), rgba(255,255,255,0.035));
+}
+
+LightRPMenu .printer-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+    overflow: hidden;
+}
+
+LightRPMenu .printer-icon {
+    width: 52px;
+    min-width: 52px;
+    max-width: 52px;
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+    border-radius: 14px;
+    background-color: rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+LightRPMenu .printer-copy {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+}
+
+LightRPMenu .printer-copy h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 20px;
+    font-weight: 900;
+    max-height: 40px;
+    overflow: hidden;
+}
+
+LightRPMenu .printer-copy p {
+    margin: 0;
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .printer-stats {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
+}
+
+LightRPMenu .printer-stats div {
+    flex: 1;
+    min-width: 0;
+    background-color: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    overflow: hidden;
+}
+
+LightRPMenu .printer-stats span {
+    color: rgba(255,255,255,0.55);
+    font-size: 10px;
+    line-height: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+LightRPMenu .printer-stats b {
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 15px;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .printer-buy-row,
+LightRPMenu .inventory-bottom-row {
+    height: 46px;
+    min-height: 46px;
+    max-height: 46px;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    overflow: hidden;
+}
+
+LightRPMenu .printer-price {
+    color: #43ff7a;
+    font-size: 23px;
+    line-height: 25px;
+    font-weight: 900;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .inventory-amount {
+    color: #43ff7a;
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 900;
+    text-transform: uppercase;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+LightRPMenu .printer-buy-button,
+LightRPMenu .printer-use-button {
+    width: 100px;
+    min-width: 100px;
+    max-width: 100px;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    border: 1px solid rgba(67,255,122,0.22);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(67,255,122,0.16), rgba(67,255,122,0.05));
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+LightRPMenu .printer-buy-button:hover,
+LightRPMenu .printer-use-button:hover {
+    background: linear-gradient(135deg, rgba(67,255,122,0.24), rgba(67,255,122,0.08));
+}
+
+LightRPMenu .inventory-empty {
+    height: 360px;
+    border-radius: 18px;
+    border: 1px dashed rgba(255,255,255,0.14);
+    background-color: rgba(255,255,255,0.025);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+}
+
+LightRPMenu .inventory-empty b {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 900;
+}
+
+LightRPMenu .inventory-empty span {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+.market-card.inferno {
+    border-color: rgba(255, 52, 52, 0.85);
+    background: linear-gradient(135deg, rgba(180, 20, 20, 0.62), rgba(80, 0, 0, 0.42));
+    box-shadow: 0 0 26px rgba(255, 35, 35, 0.18);
+}

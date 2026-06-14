@@ -1,0 +1,266 @@
+﻿@using Sandbox;
+@using Sandbox.UI;
+@namespace Sandbox
+@inherits Panel
+@attribute [SpawnMenuHost.SpawnMenuMode]
+@attribute [Icon("📦")]
+@attribute [Title("#spawnmenu.tab.spawn")]
+@attribute [Order(-100)]
+
+<root>
+
+    <div class="container lightrp-qmenu">
+
+        <div class="spawnmenuleft">
+
+            <div class="qmenu-title-row">
+                <div>
+                    <div class="qmenu-title">LightRP Spawn Menu</div>
+                    <div class="qmenu-subtitle">Props and building tools</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+
+                @foreach (var t in tabs)
+                {
+                    var type = Game.TypeLibrary.GetType(t.GetType());
+
+                    var c = activeTab == t ? "active" : "";
+
+                    <div class="@c" @onclick=@(() => SwitchTab(t))>
+                        <span>@type.Icon</span>
+                        <span>@CleanTitle(type.Title)</span>
+                    </div>
+                }
+
+            </div>
+
+            <div class="body" @ref="TabContainer">
+            </div>
+
+        </div>
+
+        <div class="spawnmenuright">
+
+            <div class="qmenu-title-row">
+                <div>
+                    <div class="qmenu-title">Tools</div>
+                    <div class="qmenu-subtitle">LightRP staff/build tools</div>
+                </div>
+            </div>
+
+            <div class="tabs utility-tabs">
+
+                @foreach (var t in utilityTabs)
+                {
+                    var type = Game.TypeLibrary.GetType(t.GetType());
+
+                    var c = activeUtilityTab == t ? "active" : "";
+
+                    <div class="@c" @onclick=@(() => SwitchUtilityTab(t))>
+                        <span>@type.Icon</span>
+                        <span>@CleanTitle(type.Title)</span>
+                    </div>
+                }
+
+            </div>
+
+            <div class="body" @ref="UtilityContainer">
+            </div>
+
+        </div>
+
+    </div>
+
+</root>
+
+@code
+{
+    Panel activeTab;
+    Panel TabContainer = default;
+
+    Panel activeUtilityTab;
+    Panel UtilityContainer = default;
+
+    List<Panel> tabs = new List<Panel>();
+    List<Panel> utilityTabs = new List<Panel>();
+
+    static readonly HashSet<string> HiddenSpawnTabs = new()
+    {
+        "spawnlists",
+        "spawnlist",
+        "entity",
+        "entities",
+        "games",
+        "game",
+        "dupes",
+        "dupe",
+        "saves",
+        "save"
+    };
+
+    static readonly HashSet<string> AllowedUtilityTabs = new()
+    {
+        "ToolsTab",
+        "#spawnmenu.tab.tools",
+        "Tools"
+    };
+
+    public void BuildTabs()
+    {
+        foreach (var p in Game.TypeLibrary.GetTypes<ISpawnMenuTab>().OrderBy(x => x.Order).ThenBy(x => x.Title))
+        {
+            if (p.IsAbstract) continue;
+            if (p.TargetType == typeof(BaseSpawnMenu)) continue;
+            if (ShouldHideSpawnTab(p)) continue;
+
+            var panel = p.Create<Panel>();
+            TabContainer.AddChild(panel);
+
+            tabs.Add(panel);
+        }
+
+        if (tabs.Count == 0)
+        {
+            foreach (var p in Game.TypeLibrary.GetTypes<ISpawnMenuTab>().OrderBy(x => x.Order).ThenBy(x => x.Title))
+            {
+                if (p.IsAbstract) continue;
+                if (p.TargetType == typeof(BaseSpawnMenu)) continue;
+
+                var panel = p.Create<Panel>();
+                TabContainer.AddChild(panel);
+
+                tabs.Add(panel);
+            }
+        }
+
+        SwitchTab(RestoreTab(tabs, "spawnmenu.tab"));
+    }
+
+    public void BuildUtilityTabs()
+    {
+        foreach (var p in Game.TypeLibrary.GetTypes<IUtilityTab>().OrderBy(x => x.Order).ThenBy(x => x.Title))
+        {
+            if (p.IsAbstract) continue;
+            if (!ShouldShowUtilityTab(p)) continue;
+
+            var panel = p.Create<Panel>();
+            UtilityContainer.AddChild(panel);
+
+            utilityTabs.Add(panel);
+        }
+
+        SwitchUtilityTab(RestoreTab(utilityTabs, "spawnmenu.utilitytab"));
+    }
+
+    bool ShouldHideSpawnTab(TypeDescription p)
+    {
+        var checks = new[]
+        {
+            p.Title ?? "",
+            p.Name ?? "",
+            p.ClassName ?? "",
+            p.TargetType.Name ?? ""
+        };
+
+        foreach (var value in checks)
+        {
+            var clean = value.ToLowerInvariant();
+
+            foreach (var blocked in HiddenSpawnTabs)
+            {
+                if (clean.Contains(blocked))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool ShouldShowUtilityTab(TypeDescription p)
+    {
+        return AllowedUtilityTabs.Contains(p.Title)
+            || AllowedUtilityTabs.Contains(p.Name)
+            || AllowedUtilityTabs.Contains(p.ClassName)
+            || AllowedUtilityTabs.Contains(p.TargetType.Name);
+    }
+
+    string CleanTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return "";
+
+        return title
+            .Replace("#spawnmenu.tab.", "")
+            .Replace("#spawnmenu.utility.", "")
+            .Replace("#spawnmenu.utility.group.", "")
+            .Replace("#", "")
+            .Replace("_", " ");
+    }
+
+    Panel RestoreTab(List<Panel> panels, string cookieKey)
+    {
+        if (panels.Count == 0)
+            return null;
+
+        var saved = Game.Cookies.Get<string>(cookieKey, null);
+        if (!string.IsNullOrEmpty(saved))
+        {
+            var match = panels.FirstOrDefault(p => p.GetType().Name == saved);
+            if (match is not null) return match;
+        }
+
+        return panels.FirstOrDefault();
+    }
+
+    protected override void OnAfterTreeRender(bool firstTime)
+    {
+        if (firstTime && TabContainer.IsValid())
+        {
+            BuildTabs();
+        }
+
+        if (firstTime && UtilityContainer.IsValid())
+        {
+            BuildUtilityTabs();
+        }
+    }
+
+    void SwitchTab(Panel tab)
+    {
+        activeTab = tab;
+
+        if (tab != null)
+            Game.Cookies.Set("spawnmenu.tab", tab.GetType().Name);
+
+        StateHasChanged();
+
+        foreach (var t in tabs)
+        {
+            t.SetClass("active", t == tab);
+            t.SetClass("hidden", t != tab);
+        }
+    }
+
+    void SwitchUtilityTab(Panel tab)
+    {
+        activeUtilityTab = tab;
+
+        if (tab != null)
+            Game.Cookies.Set("spawnmenu.utilitytab", tab.GetType().Name);
+
+        StateHasChanged();
+
+        foreach (var t in utilityTabs)
+        {
+            t.SetClass("active", t == tab);
+            t.SetClass("hidden", t != tab);
+        }
+    }
+
+    void OnMenuClicked()
+    {
+        Sandbox.UI.InputFocus.Clear();
+    }
+}

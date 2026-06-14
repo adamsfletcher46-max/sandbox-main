@@ -1,0 +1,172 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@inherits PanelComponent
+
+@if (Crate != null)
+{
+    <root>
+        <div class="@Crate.GetPanelClass()">
+            <div class="crate-main">
+                <div class="crate-left">
+                    <div class="crate-title">@Crate.GetCrateTitle()</div>
+
+                    <div class="crate-row">
+                        <div class="crate-label">Inside</div>
+                        <div class="crate-value">@Crate.GetContentsText()</div>
+                    </div>
+
+                    <div class="crate-row">
+                        <div class="crate-label">Remaining</div>
+                        <div class="crate-count @Crate.GetRemainingClass()">@Crate.GetRemainingText()</div>
+                    </div>
+
+                    <div class="crate-owner">Owner: @Crate.GetOwnerText()</div>
+                </div>
+            </div>
+
+            <div class="crate-bottom @Crate.GetRemainingClass()">@Crate.GetUseText()</div>
+        </div>
+    </root>
+}
+
+<style>
+    LightRPWeaponCratePanel {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        font-family: Helvetica;
+    }
+
+    LightRPWeaponCratePanel root {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    LightRPWeaponCratePanel .crate-shell {
+        width: 100%;
+        height: 100%;
+        background-color: rgba(30, 40, 55, 0.78);
+        border-radius: 18px;
+        border: 2px solid rgba(255,255,255,0.22);
+        display: flex;
+        flex-direction: column;
+        padding: 14px 20px;
+        color: white;
+        box-shadow: 0 0 24px rgba(0,0,0,0.55);
+    }
+
+    LightRPWeaponCratePanel .crate-shell.empty {
+        background-color: rgba(70, 16, 16, 0.82);
+        border: 2px solid rgba(255,90,90,0.38);
+    }
+
+    LightRPWeaponCratePanel .crate-main {
+        display: flex;
+        width: 100%;
+        height: 82%;
+    }
+
+    LightRPWeaponCratePanel .crate-left {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+LightRPWeaponCratePanel .crate-title {
+        font-size: 30px;
+        font-weight: 900;
+        margin-bottom: 8px;
+        white-space: nowrap;
+        color: white;
+    }
+
+    LightRPWeaponCratePanel .crate-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+        min-height: 34px;
+        width: 100%;
+    }
+
+    LightRPWeaponCratePanel .crate-label {
+        font-size: 21px;
+        font-weight: 700;
+        color: rgba(255,255,255,0.72);
+        white-space: nowrap;
+    }
+
+    LightRPWeaponCratePanel .crate-value {
+        font-size: 25px;
+        font-weight: 900;
+        color: #59a7ff;
+        white-space: nowrap;
+    }
+
+    LightRPWeaponCratePanel .crate-count {
+        font-size: 29px;
+        font-weight: 900;
+        color: #44ff44;
+        white-space: nowrap;
+    }
+
+    LightRPWeaponCratePanel .crate-count.low {
+        color: #ffd46a;
+    }
+
+    LightRPWeaponCratePanel .crate-count.empty {
+        color: #ff5f5f;
+    }
+
+    LightRPWeaponCratePanel .crate-owner {
+        font-size: 16px;
+        font-weight: 700;
+        color: rgba(255,255,255,0.64);
+        margin-top: 2px;
+        white-space: nowrap;
+    }
+LightRPWeaponCratePanel .crate-bottom {
+        margin-top: auto;
+        font-size: 20px;
+        font-weight: 900;
+        text-align: center;
+        padding-top: 4px;
+        white-space: nowrap;
+        color: #ffd46a;
+    }
+
+    LightRPWeaponCratePanel .crate-bottom.empty {
+        color: #ff5f5f;
+    }
+
+        100% {
+            transform: scale(1.00);
+        }
+    }
+</style>
+
+@code
+{
+    [Property]
+    public LightRPWeaponCrate Crate { get; set; }
+
+    protected override int BuildHash()
+    {
+        var hash = new HashCode();
+
+        hash.Add(Crate?.UsesRemaining ?? 0);
+        hash.Add(Crate?.MaxUses ?? 0);
+        hash.Add(Crate?.CrateName ?? "");
+        hash.Add(Crate?.CrateType ?? "");
+        hash.Add(Crate?.OwnerName ?? "");
+
+        return hash.ToHashCode();
+    }
+
+    protected override void OnUpdate()
+    {
+        StateHasChanged();
+    }
+}

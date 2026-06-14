@@ -1,0 +1,16 @@
+@using Sandbox
+@inherits Sandbox.UI.Panel
+@namespace Iconify
+
+<root class="iconify-icon">
+    @if (_texture is not null)
+    {
+        <img src="@_texture.ResourcePath" style="width: @(Size)px; height: @(Size)px;" />
+    }
+</root>
+
+@code
+{
+    public Texture _texture { get; set; }
+    public int Size { get; set; } = 24;
+}

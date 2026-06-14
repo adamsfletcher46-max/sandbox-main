@@ -1,0 +1,1638 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@inherits PanelComponent
+
+@if (IsOpen)
+{
+    <root>
+        <div class="slots-shell">
+            <div class="slots-topbar">
+                <div>
+                    <div class="slots-title">Lucky Lights Slots</div>
+                    <div class="slots-subtitle">5 reels • wilds • scatters • free spins • multiplier</div>
+                </div>
+
+                <div class="wallet-pill">Wallet: $@GetMoney()</div>
+            </div>
+
+            <div class="status-bar @(LightRPSlots.IsBusy ? "status-busy" : "")">
+                @GetVisibleStatusText()
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-pill">
+                    <span>Free Spins</span>
+                    <b>@LightRPSlots.FreeSpinsLeft</b>
+                </div>
+
+                <div class="stat-pill">
+                    <span>Multiplier</span>
+                    <b>@($"x{LightRPSlots.Multiplier}")</b>
+                </div>
+
+                <div class="stat-pill">
+                    <span>Last Win</span>
+                    <b>$@GetVisibleLastWin().ToString("N0")</b>
+                </div>
+            </div>
+
+            <div class="reel-stage @(LightRPSlots.IsBusy ? "reel-stage-busy" : "")">
+                @foreach (var lineClass in GetVisibleWinningLineClasses())
+                {
+                    <div class="@lineClass"></div>
+                }
+
+                @if (!VisualSpinActive && LightRPSlots.LastWin > 0)
+                {
+                    <div class="win-flash">WIN $@GetVisibleLastWin().ToString("N0")</div>
+                }
+
+                @for (int reelIndex = 0; reelIndex < 5; reelIndex++)
+                {
+                    <div class="@GetReelClass(reelIndex)">
+                        @for (int rowIndex = 0; rowIndex < 3; rowIndex++)
+                        {
+                            var symbol = GetVisibleSymbol(reelIndex, rowIndex);
+
+                            <div class="@GetSymbolCellClass(symbol, rowIndex, reelIndex)" style="@GetSymbolCellStyle(reelIndex, rowIndex)">
+                                @symbol
+
+                                @if (IsStickyWild(reelIndex, rowIndex))
+                                {
+                                    <div class="sticky-life-badge">@GetStickyWildPower(reelIndex, rowIndex)</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="control-bar">
+                <div class="bet-title">BET</div>
+
+                <div class="bet-row">
+                    <button class="@GetBetClass(100)" onclick="@SetBet100">$100</button>
+                    <button class="@GetBetClass(500)" onclick="@SetBet500">$500</button>
+                    <button class="@GetBetClass(1000)" onclick="@SetBet1000">$1,000</button>
+                    <button class="@GetBetClass(2500)" onclick="@SetBet2500">$2,500</button>
+                    <button class="@GetBetClass(5000)" onclick="@SetBet5000">$5,000</button>
+                </div>
+
+                <button class="spin-button @(IsSpinButtonLocked() ? "spin-button-busy" : "")" onclick="@Spin" disabled="@IsSpinButtonLocked()">
+                    @(LightRPSlots.InFreeSpins ? "FREE SPIN" : "SPIN")
+                </button>
+
+                <button class="close-button" onclick="@CloseFromButton">CLOSE</button>
+            </div>
+
+            <div class="feature-bar">
+                <div class="feature-chip">⭐ Wild substitutes</div>
+                <div class="feature-chip">🎰 3+ scatters = auto free spins</div>
+                <div class="feature-chip">👑 Big pay symbol</div>
+                <div class="feature-chip">@($"x{LightRPSlots.Multiplier}") multiplier</div>
+                @if (!string.IsNullOrWhiteSpace(LightRPSlots.BonusModeName))
+                {
+                    <div class="feature-chip">@LightRPSlots.BonusModeName</div>
+                }
+                <div class="feature-chip">E spin</div>
+                <div class="feature-chip">F / Tab close</div>
+            </div>
+
+            <div class="recent-panel">
+                <div class="recent-title">Recent Wins</div>
+
+                @if (LightRPSlots.WinLines.Count <= 0)
+                {
+                    <div class="recent-text">Winning lines will show here.</div>
+                }
+                else
+                {
+                    @foreach (var line in LightRPSlots.WinLines.Take(3))
+                    {
+                        <div class="recent-text">@line</div>
+                    }
+                }
+            </div>
+        </div>
+        @if (ShouldShowFreeSpinSummary())
+        {
+            <div class="free-spin-summary">
+                <div class="free-spin-summary-card">
+                    <div class="free-spin-summary-title">FEATURE COMPLETE</div>
+                    <div class="free-spin-summary-label">Free spins total win</div>
+                    <div class="free-spin-summary-amount">$@FreeSpinSummaryAmount.ToString("N0")</div>
+                </div>
+            </div>
+        }
+
+        @if (ShouldShowBonusPicker())
+        {
+            <div class="bonus-pick-overlay">
+                <div class="bonus-pick-window">
+                    <div class="bonus-pick-title">BONUS GAME</div>
+                    <div class="bonus-pick-subtitle">Choose your feature</div>
+
+                    <div class="bonus-choice-row">
+                        @for (int pickIndex = 0; pickIndex < 3; pickIndex++)
+                        {
+                            var localPickIndex = pickIndex;
+
+                            <button class="@GetBonusPickClass(localPickIndex)" onclick="@(() => PickBonus(localPickIndex))" disabled="@IsBonusPickLocked(localPickIndex)">
+                                @if (LightRPSlots.BonusPickedIndex == localPickIndex)
+                                {
+                                    <span class="bonus-choice-icon">@GetBonusOptionIcon(localPickIndex)</span>
+                                    <span class="bonus-choice-title">@GetBonusOptionTitle(localPickIndex)</span>
+                                    <span class="bonus-choice-desc">@GetBonusOptionDescription(localPickIndex)</span>
+                                }
+                                else
+                                {
+                                    <span class="bonus-choice-hidden">?</span>
+                                }
+                            </button>
+                        }
+                    </div>
+
+                    <div class="bonus-pick-hint">
+                        Retriggering during a feature adds more free spins and increases the multiplier.
+                    </div>
+                </div>
+            </div>
+        }
+    </root>
+}
+
+<style>
+    LightRPSlotsMenu {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        font-family: Helvetica;
+    }
+
+        LightRPSlotsMenu root {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: all;
+        }
+
+    .slots-shell {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1180px;
+        height: 830px;
+        transform: translate(-590px, -415px);
+        background-color: rgba(7, 9, 15, 0.96);
+        border-radius: 24px;
+        border: 1px solid rgba(255,255,255,0.16);
+        color: white;
+        pointer-events: all;
+    }
+
+    .slots-topbar {
+        position: absolute;
+        left: 24px;
+        top: 22px;
+        width: 1132px;
+        height: 78px;
+        border-radius: 18px;
+        background-color: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.12);
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .slots-title {
+        font-size: 39px;
+        font-weight: bold;
+        color: white;
+    }
+
+    .slots-subtitle {
+        margin-top: 2px;
+        font-size: 15px;
+        font-weight: bold;
+        color: rgba(255, 214, 90, 0.88);
+    }
+
+    .wallet-pill {
+        width: 245px;
+        height: 52px;
+        border-radius: 14px;
+        background-color: rgba(18,20,28,0.98);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: #37ff78;
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        padding-top: 13px;
+    }
+
+    .status-bar {
+        position: absolute;
+        left: 24px;
+        top: 114px;
+        width: 1132px;
+        height: 46px;
+        border-radius: 14px;
+        background-color: rgba(18,20,28,0.98);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        padding: 11px 16px;
+    }
+
+    .status-busy {
+        background-color: rgba(48,38,16,0.98);
+        color: #ffd36b;
+    }
+
+    .stats-row {
+        position: absolute;
+        left: 24px;
+        top: 174px;
+        width: 1132px;
+        height: 58px;
+        display: flex;
+        gap: 14px;
+    }
+
+    .stat-pill {
+        width: 368px;
+        height: 58px;
+        border-radius: 14px;
+        background-color: rgba(255,255,255,0.075);
+        border: 1px solid rgba(255,255,255,0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font-size: 17px;
+        font-weight: bold;
+        color: rgba(255,255,255,0.76);
+    }
+
+        .stat-pill b {
+            color: #ffd36b;
+            font-size: 24px;
+        }
+
+    .reel-stage {
+        position: absolute;
+        left: 24px;
+        top: 248px;
+        width: 1132px;
+        height: 430px;
+        border-radius: 22px;
+        background-color: rgba(0, 1, 6, 0.78);
+        border: 1px solid rgba(255,255,255,0.13);
+        overflow: visible;
+    }
+
+    .reel-stage-busy {
+        background-color: rgba(26,20,7,0.86);
+    }
+
+    .payline {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        top: 177px;
+        height: 4px;
+        border-radius: 4px;
+        background-color: rgba(255,218,88,0.35);
+    }
+
+    .payline-win {
+        background-color: rgba(52,255,120,0.78);
+    }
+
+    .winning-line {
+        position: absolute;
+        left: 25px;
+        width: 1080px;
+        height: 5px;
+        border-radius: 5px;
+        background-color: rgba(52,255,120,0.88);
+        border: 1px solid rgba(255,255,255,0.48);
+        pointer-events: none;
+        z-index: 12;
+    }
+
+    .line-row-1 {
+        top: 90px;
+    }
+
+    .line-row-2 {
+        top: 210px;
+    }
+
+    .line-row-3 {
+        top: 330px;
+    }
+
+    .winning-line-segment {
+        position: absolute;
+        width: 252px;
+        height: 5px;
+        border-radius: 5px;
+        background-color: rgba(52,255,120,0.88);
+        border: 1px solid rgba(255,255,255,0.48);
+        pointer-events: none;
+        z-index: 12;
+    }
+
+    .v-seg-0 {
+        left: 108px;
+        top: 139px;
+        width: 252px;
+        transform: rotate(28deg);
+    }
+
+    .v-seg-1 {
+        left: 331px;
+        top: 258px;
+        width: 252px;
+        transform: rotate(28deg);
+    }
+
+    .v-seg-2 {
+        left: 555px;
+        top: 258px;
+        width: 252px;
+        transform: rotate(-28deg);
+    }
+
+    .v-seg-3 {
+        left: 779px;
+        top: 139px;
+        width: 252px;
+        transform: rotate(-28deg);
+    }
+
+    .lambda-seg-0 {
+        left: 108px;
+        top: 258px;
+        width: 252px;
+        transform: rotate(-28deg);
+    }
+
+    .lambda-seg-1 {
+        left: 331px;
+        top: 139px;
+        width: 252px;
+        transform: rotate(-28deg);
+    }
+
+    .lambda-seg-2 {
+        left: 555px;
+        top: 139px;
+        width: 252px;
+        transform: rotate(28deg);
+    }
+
+    .lambda-seg-3 {
+        left: 779px;
+        top: 258px;
+        width: 252px;
+        transform: rotate(28deg);
+    }
+
+    .win-flash {
+        position: absolute;
+        z-index: 30;
+        left: 390px;
+        top: 126px;
+        width: 350px;
+        height: 50px;
+        border-radius: 16px;
+        background-color: rgba(20,22,30,0.96);
+        border: 1px solid rgba(52,255,120,0.80);
+        color: #37ff78;
+        font-size: 28px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .slots-reel {
+        position: absolute;
+        top: 16px;
+        width: 206px;
+        height: 398px;
+        border-radius: 18px;
+        background-color: rgba(255,255,255,0.065);
+        border: 1px solid rgba(255,255,255,0.12);
+        overflow: visible;
+    }
+
+
+
+    .reel-0 {
+        left: 12px;
+    }
+
+    .reel-1 {
+        left: 236px;
+    }
+
+    .reel-2 {
+        left: 460px;
+    }
+
+    .reel-3 {
+        left: 684px;
+    }
+
+    .reel-4 {
+        left: 908px;
+    }
+
+    .reel-spinning {
+        background-color: rgba(255,210,90,0.14);
+        border-color: rgba(255,220,100,0.35);
+        overflow: visible;
+    }
+
+    .reel-landed {
+        background-color: rgba(52,255,120,0.10);
+        border-color: rgba(52,255,120,0.32);
+    }
+
+    .slot-symbol {
+        position: absolute;
+        left: 8px;
+        width: 190px;
+        height: 108px;
+        border-radius: 14px;
+        background-color: rgba(255,255,255,0.115);
+        border: 1px solid rgba(255,255,255,0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 50px;
+        overflow: visible;
+    }
+
+    .symbol-row-0 {
+        top: 20px;
+    }
+
+    .symbol-row-1 {
+        top: 140px;
+    }
+
+    .symbol-row-2 {
+        top: 260px;
+    }
+
+
+    .reel-spinning .slot-symbol {
+        color: white;
+    }
+
+    .reel-landed .slot-symbol {
+        transform: scale(1.04);
+    }
+
+    .payline-win ~ .slots-reel .symbol-row-1 {
+        border-color: rgba(52,255,120,0.72);
+        background-color: rgba(52,255,120,0.14);
+    }
+
+    .slot-wild {
+        background-color: rgba(255,190,55,0.78);
+        border: 2px solid rgba(255,235,120,1.0);
+        color: #fff4b0;
+    }
+
+    .slot-scatter {
+        background-color: rgba(130,75,255,0.78);
+        border: 2px solid rgba(215,175,255,1.0);
+        color: #f1deff;
+    }
+
+    .slot-winning {
+        background-color: rgba(52,255,120,0.70);
+        border: 2px solid rgba(52,255,120,1.0);
+        color: #07140b;
+    }
+
+
+    .control-bar {
+        position: absolute;
+        left: 24px;
+        top: 694px;
+        width: 1132px;
+        height: 70px;
+        border-radius: 18px;
+        background-color: rgba(255,255,255,0.055);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .bet-title {
+        position: absolute;
+        left: 16px;
+        top: 23px;
+        width: 58px;
+        color: rgba(255,255,255,0.82);
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .bet-row {
+        position: absolute;
+        left: 78px;
+        top: 11px;
+        width: 620px;
+        height: 48px;
+        display: flex;
+        gap: 9px;
+    }
+
+    .bet-button {
+        width: 116px;
+        height: 48px;
+        border-radius: 12px;
+        background-color: rgba(25,25,30,0.96);
+        border: 1px solid rgba(255,255,255,0.13);
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        pointer-events: all;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .bet-button-active {
+        background-color: rgba(255,203,83,0.98);
+        color: #171008;
+    }
+
+    .spin-button {
+        position: absolute;
+        left: 732px;
+        top: 9px;
+        width: 190px;
+        height: 52px;
+        border-radius: 14px;
+        background-color: #34ff78;
+        border: 1px solid rgba(255,255,255,0.16);
+        color: #06140b;
+        font-size: 26px;
+        font-weight: bold;
+        pointer-events: all;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .spin-button-busy {
+        background-color: rgba(52,255,120,0.45);
+    }
+
+    .close-button {
+        position: absolute;
+        left: 940px;
+        top: 9px;
+        width: 174px;
+        height: 52px;
+        border-radius: 14px;
+        background-color: rgba(255,255,255,0.10);
+        border: 1px solid rgba(255,255,255,0.14);
+        color: white;
+        font-size: 19px;
+        font-weight: bold;
+        pointer-events: all;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .feature-bar {
+        position: absolute;
+        left: 24px;
+        top: 776px;
+        width: 1132px;
+        height: 38px;
+        display: flex;
+        gap: 8px;
+    }
+
+    .feature-chip {
+        height: 38px;
+        border-radius: 12px;
+        background-color: rgba(0,0,0,0.26);
+        border: 1px solid rgba(255,255,255,0.10);
+        color: rgba(255,255,255,0.78);
+        font-size: 14px;
+        font-weight: bold;
+        padding: 10px 13px;
+    }
+
+    .recent-panel {
+        position: absolute;
+        left: 24px;
+        top: 744px;
+        width: 1132px;
+        height: 0;
+        opacity: 0;
+    }
+
+    .recent-title {
+        display: none;
+    }
+
+    .slots-muted,
+    .slots-win-line {
+        display: none;
+    }
+
+    .slot-sticky-wild {
+        background-color: rgba(255,210,70,0.82);
+        border: 2px solid rgba(255,245,155,1.0);
+    }
+
+    .sticky-power-2 {
+    }
+
+    .sticky-power-3 {
+    }
+
+    .reel-expanding-wild {
+        background-color: rgba(255,190,55,0.24);
+        border-color: rgba(255,226,93,0.92);
+    }
+
+    .bonus-pick-overlay {
+        position: absolute;
+        left: 0px;
+        top: 0px;
+        width: 100%;
+        height: 100%;
+        z-index: 100;
+        background-color: rgba(0,0,0,0.72);
+        pointer-events: all;
+    }
+
+    .bonus-pick-window {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 860px;
+        height: 430px;
+        transform: translate(-430px, -215px);
+        border-radius: 24px;
+        background-color: rgba(7,9,15,0.98);
+        border: 2px solid rgba(255,203,83,0.62);
+        color: white;
+        padding: 26px;
+    }
+
+    .bonus-pick-title {
+        width: 100%;
+        height: 48px;
+        color: #ffd36b;
+        font-size: 42px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .bonus-pick-subtitle {
+        width: 100%;
+        height: 28px;
+        color: rgba(255,255,255,0.74);
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .bonus-choice-row {
+        position: absolute;
+        left: 26px;
+        top: 118px;
+        width: 808px;
+        height: 210px;
+        display: flex;
+        gap: 18px;
+    }
+
+    .bonus-pick-card {
+        width: 257px;
+        height: 210px;
+        border-radius: 20px;
+        background-color: rgba(255,255,255,0.075);
+        border: 1px solid rgba(255,255,255,0.14);
+        color: white;
+        pointer-events: all;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 14px;
+    }
+
+        .bonus-pick-card:hover {
+            background-color: rgba(255,203,83,0.20);
+            border-color: rgba(255,203,83,0.78);
+        }
+
+    .bonus-pick-card-picked {
+        background-color: rgba(52,255,120,0.18);
+        border-color: rgba(52,255,120,0.78);
+    }
+
+    .bonus-choice-hidden {
+        font-size: 54px;
+        font-weight: bold;
+        color: #ffd36b;
+    }
+
+    .bonus-choice-icon {
+        font-size: 44px;
+        font-weight: bold;
+        color: #ffd36b;
+        margin-bottom: 12px;
+    }
+
+    .bonus-choice-title {
+        font-size: 21px;
+        font-weight: bold;
+        color: #ffd36b;
+        margin-bottom: 10px;
+    }
+
+    .bonus-choice-desc {
+        font-size: 13px;
+        font-weight: bold;
+        color: rgba(255,255,255,0.72);
+        line-height: 16px;
+    }
+
+    .bonus-pick-hint {
+        position: absolute;
+        left: 26px;
+        bottom: 24px;
+        width: 808px;
+        height: 42px;
+        border-radius: 12px;
+        background-color: rgba(255,255,255,0.055);
+        border: 1px solid rgba(255,255,255,0.10);
+        color: rgba(255,255,255,0.70);
+        font-size: 14px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    .free-spin-summary {
+        position: absolute;
+        left: 0px;
+        top: 0px;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+    }
+
+    .free-spin-summary-card {
+        width: 520px;
+        height: 220px;
+        border-radius: 26px;
+        background-color: rgba(7, 9, 15, 0.985);
+        border: 2px solid rgba(52,255,120,0.85);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .free-spin-summary-title {
+        color: #ffd36b;
+        font-size: 34px;
+        font-weight: bold;
+        margin-bottom: 14px;
+    }
+
+    .free-spin-summary-label {
+        color: rgba(255,255,255,0.72);
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .free-spin-summary-amount {
+        color: #37ff78;
+        font-size: 46px;
+        font-weight: bold;
+    }
+
+
+    .sticky-life-badge {
+        position: absolute;
+        right: 8px;
+        bottom: 6px;
+        width: 28px;
+        height: 28px;
+        border-radius: 14px;
+        background-color: rgba(7, 9, 15, 0.95);
+        border: 1px solid rgba(255,255,255,0.48);
+        color: #ffd36b;
+        font-size: 17px;
+        font-weight: bold;
+        text-align: center;
+        padding-top: 4px;
+        z-index: 5;
+    }
+
+    .slot-sticky-wild {
+        background-color: rgba(255, 210, 70, 0.78);
+        border-color: rgba(255, 245, 165, 0.95);
+    }
+
+    .slot-special-drop {
+        animation-name: specialDropPulse;
+        animation-duration: 1.15s;
+        animation-timing-function: ease-out;
+        animation-iteration-count: 1;
+    }
+
+    @@keyframes specialDropPulse {
+        0% {
+            background-color: rgba(52,255,120,0.78);
+            border-color: rgba(52,255,120,1);
+            opacity: 1;
+        }
+
+        45% {
+            background-color: rgba(255,210,90,0.85);
+            border-color: rgba(255,245,165,1);
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 1;
+        }
+    }
+</style>
+
+@code
+{
+    bool IsOpen;
+    LightRPData Data;
+    public static bool IsSlotsOpen { get; private set; }
+    int LastCloseRequestSerial;
+    int LastCasinoSwitchSerial;
+    int SelectedBet = 100;
+    bool WasSlotsBusy;
+    bool VisualSpinActive;
+    float SpinVisualStartTime;
+    float[] ReelStopTimes = new float[5];
+    const float ReelStopDelay = 0.5f;
+    const float BaseSpinVisualSeconds = 1.25f;
+    const float BounceSeconds = 0.28f;
+    const float MaxVisualSpinSeconds = 5.0f;
+    float NextFreeSpinTime;
+    float FreeSpinBusyWatchStart;
+    bool FreeSpinWaitingForNextSpin;
+    bool WasInFreeSpins;
+    float FreeSpinSummaryUntil;
+    int FreeSpinSummaryAmount;
+
+    static readonly string[] DisplaySymbols =
+    {
+        "🍒",
+        "🍋",
+        "🍊",
+        "🍇",
+        "🔔",
+        "💎",
+        "👑",
+        "⭐"
+    };
+
+    static readonly string ScatterSymbol = "🎰";
+
+    protected override void OnStart()
+    {
+        IsOpen = false;
+        IsSlotsOpen = false;
+        FreeSpinWaitingForNextSpin = false;
+        NextFreeSpinTime = 0f;
+        WasInFreeSpins = false;
+        FreeSpinSummaryUntil = 0f;
+        FreeSpinSummaryAmount = 0;
+        LightRPSlots.ResetLocalState();
+    }
+
+    protected override void OnDisabled()
+    {
+        IsOpen = false;
+        IsSlotsOpen = false;
+    }
+
+    protected override void OnDestroy()
+    {
+        IsOpen = false;
+        IsSlotsOpen = false;
+    }
+
+    protected override void OnUpdate()
+    {
+        IsSlotsOpen = IsOpen;
+
+        if (IsOpen && LightRPSlots.IsBusy && !WasSlotsBusy && !LightRPSlots.BonusPickOpen)
+            StartVisualSpin();
+
+        if (IsOpen && !VisualSpinActive && ShouldStartSpinVisualFromState())
+            StartVisualSpin();
+
+        if (VisualSpinActive && ((!LightRPSlots.IsBusy && RealTime.Now >= ReelStopTimes[4] + BounceSeconds) || RealTime.Now >= SpinVisualStartTime + MaxVisualSpinSeconds))
+        {
+            VisualSpinActive = false;
+
+            if (IsOpen && LightRPSlots.InFreeSpins && LightRPSlots.FreeSpinsLeft > 0 && !LightRPSlots.BonusPickOpen)
+            {
+                FreeSpinWaitingForNextSpin = true;
+                NextFreeSpinTime = RealTime.Now + (LightRPSlots.LastWin > 0 && !LightRPSlots.StatusText.Contains("awarded") ? 2.0f : 0.25f);
+            }
+        }
+
+        if (IsOpen &&
+            WasInFreeSpins &&
+            !LightRPSlots.InFreeSpins &&
+            !LightRPSlots.IsBusy &&
+            !LightRPSlots.BonusPickOpen &&
+            LightRPSlots.FreeSpinTotalWin > 0)
+        {
+            FreeSpinSummaryAmount = LightRPSlots.FreeSpinTotalWin;
+            FreeSpinSummaryUntil = RealTime.Now + 5.0f;
+            WasInFreeSpins = false;
+        }
+        else
+        {
+            WasInFreeSpins = LightRPSlots.InFreeSpins;
+        }
+
+        WasSlotsBusy = LightRPSlots.IsBusy;
+
+        if (IsOpen && LightRPSlots.InFreeSpins && LightRPSlots.FreeSpinsLeft > 0 && LightRPSlots.IsBusy && !VisualSpinActive)
+        {
+            if (FreeSpinBusyWatchStart <= 0f)
+                FreeSpinBusyWatchStart = RealTime.Now;
+
+            if (RealTime.Now >= FreeSpinBusyWatchStart + 4.0f)
+            {
+                FreeSpinBusyWatchStart = RealTime.Now;
+                ForceFreeSpinRequest();
+            }
+        }
+        else
+        {
+            FreeSpinBusyWatchStart = 0f;
+        }
+
+        var localSteamId = Connection.Local?.SteamId.ToString();
+
+        Data = Scene.GetAllComponents<LightRPData>()
+            .FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+        if (IsOpen && LightRPUiCloseRequest.CurrentSerial != LastCloseRequestSerial)
+        {
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen && LightRPCasinoOpenRequest.CurrentSerial != LastCasinoSwitchSerial)
+        {
+            LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+
+            if (LightRPCasinoOpenRequest.LastRequestedGame != LightRPCasinoGame.Slots)
+            {
+                CloseFromTab();
+                StateHasChanged();
+                return;
+            }
+        }
+
+        if (LightRPCasinoOpenRequest.ConsumeOpenRequest(LightRPCasinoGame.Slots))
+        {
+            OpenFromInteraction();
+            StateHasChanged();
+            return;
+        }
+
+        IsSlotsOpen = IsOpen;
+
+        if (IsOpen && ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame.Slots))
+        {
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen)
+        {
+            Mouse.Visibility = MouseVisibility.Visible;
+            Input.AnalogLook = Angles.Zero;
+
+            if (!LightRPSlots.IsBusy && !LightRPSlots.InFreeSpins)
+            {
+                if (Input.Pressed("slot1")) SetBet(100);
+                if (Input.Pressed("slot2")) SetBet(500);
+                if (Input.Pressed("slot3")) SetBet(1000);
+                if (Input.Pressed("slot4")) SetBet(2500);
+                if (Input.Pressed("slot5")) SetBet(5000);
+            }
+
+            if (Input.Pressed("use") && !IsSpinLocked() && !LightRPSlots.InFreeSpins && !LightRPSlots.BonusPickOpen)
+            {
+                Spin();
+                Input.Clear("use");
+            }
+
+            if (LightRPSlots.BonusPickOpen)
+            {
+                FreeSpinWaitingForNextSpin = false;
+            }
+            else if (LightRPSlots.InFreeSpins && LightRPSlots.FreeSpinsLeft > 0 && !IsSpinLocked())
+            {
+                if (!FreeSpinWaitingForNextSpin)
+                {
+                    FreeSpinWaitingForNextSpin = true;
+                    NextFreeSpinTime = RealTime.Now + (LightRPSlots.LastWin > 0 && !LightRPSlots.StatusText.Contains("awarded") ? 2.0f : 0.25f);
+                }
+
+                if (RealTime.Now >= NextFreeSpinTime)
+                {
+                    FreeSpinWaitingForNextSpin = false;
+                    AutoFreeSpin();
+                }
+            }
+            else if (!LightRPSlots.InFreeSpins)
+            {
+                FreeSpinWaitingForNextSpin = false;
+            }
+
+            if (Input.Pressed("flashlight"))
+            {
+                CloseFromTab();
+                Input.Clear("flashlight");
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    bool ShouldStartSpinVisualFromState()
+    {
+        if (!LightRPSlots.IsBusy || LightRPSlots.BonusPickOpen)
+            return false;
+
+        return LightRPSlots.StatusText == "Spinning..." ||
+               LightRPSlots.StatusText.StartsWith("Free spin...", StringComparison.OrdinalIgnoreCase);
+    }
+
+    bool ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame gameType)
+    {
+        return !LightRPCasinoPromptSystem.IsNearGame(gameType);
+    }
+
+    void OpenFromInteraction()
+    {
+        if (IsOpen)
+            return;
+
+        IsOpen = true;
+        IsSlotsOpen = true;
+        LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+        LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+        WasSlotsBusy = LightRPSlots.IsBusy;
+        SpinVisualStartTime = RealTime.Now;
+        FreeSpinWaitingForNextSpin = false;
+        NextFreeSpinTime = 0f;
+        WasInFreeSpins = LightRPSlots.InFreeSpins;
+        FreeSpinSummaryUntil = 0f;
+        FreeSpinSummaryAmount = 0;
+        Mouse.Visibility = MouseVisibility.Visible;
+    }
+
+    void CloseFromButton()
+    {
+        CloseFromTab();
+    }
+
+    void CloseFromTab()
+    {
+        IsOpen = false;
+        IsSlotsOpen = false;
+
+        if (!LightRPMenu.IsLightRPMenuOpen &&
+            !LightRPBlackjackMenu.IsBlackjackOpen &&
+            !LightRPBaccaratMenu.IsBaccaratOpen &&
+            !LightRPRouletteMenu.IsRouletteOpen &&
+            !LightRPChatbox.IsChatOpen())
+        {
+            Mouse.Visibility = MouseVisibility.Hidden;
+        }
+    }
+
+    void Spin()
+    {
+        if (VisualSpinActive || LightRPSlots.BonusPickOpen || Data == null)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPSlots>().FirstOrDefault();
+
+        if (manager == null)
+            return;
+
+        manager.Spin(Data.SteamId, SelectedBet);
+    }
+
+    void AutoFreeSpin()
+    {
+        if (VisualSpinActive || LightRPSlots.BonusPickOpen || !LightRPSlots.InFreeSpins || LightRPSlots.FreeSpinsLeft <= 0 || Data == null)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPSlots>().FirstOrDefault();
+
+        if (manager == null)
+            return;
+
+        manager.Spin(Data.SteamId, SelectedBet);
+    }
+
+    void ForceFreeSpinRequest()
+    {
+        if (Data == null || LightRPSlots.BonusPickOpen || !LightRPSlots.InFreeSpins || LightRPSlots.FreeSpinsLeft <= 0)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPSlots>().FirstOrDefault();
+
+        if (manager == null)
+            return;
+
+        manager.Spin(Data.SteamId, SelectedBet);
+    }
+
+    void SetBet(int bet)
+    {
+        if (LightRPSlots.IsBusy || LightRPSlots.InFreeSpins)
+            return;
+
+        SelectedBet = bet;
+        StateHasChanged();
+    }
+
+    void SetBet100() => SetBet(100);
+    void SetBet500() => SetBet(500);
+    void SetBet1000() => SetBet(1000);
+    void SetBet2500() => SetBet(2500);
+    void SetBet5000() => SetBet(5000);
+
+    void PickBonus(int index)
+    {
+        if (Data == null)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPSlots>().FirstOrDefault();
+
+        if (manager == null)
+            return;
+
+        manager.PickBonus(Data.SteamId, index);
+    }
+
+    string GetBonusPickClass(int index)
+    {
+        var result = "bonus-pick-card";
+
+        if (LightRPSlots.BonusPickedIndex == index)
+            result += " bonus-pick-card-picked";
+
+        return result;
+    }
+
+    bool IsBonusPickLocked(int index)
+    {
+        return LightRPSlots.IsBusy || LightRPSlots.BonusPickedIndex >= 0;
+    }
+
+    string GetBonusOptionIcon(int index)
+    {
+        return LightRPSlots.GetBonusModeIcon(LightRPSlots.GetBonusModeForButton(index));
+    }
+
+    string GetBonusOptionTitle(int index)
+    {
+        return LightRPSlots.GetBonusModeTitle(LightRPSlots.GetBonusModeForButton(index));
+    }
+
+    string GetBonusOptionDescription(int index)
+    {
+        return LightRPSlots.GetBonusModeDescription(LightRPSlots.GetBonusModeForButton(index));
+    }
+
+    bool ShouldShowBonusPicker()
+    {
+        return LightRPSlots.BonusPickOpen && !VisualSpinActive;
+    }
+
+    string GetVisibleStatusText()
+    {
+        if (VisualSpinActive)
+            return LightRPSlots.InFreeSpins ? "Free spin rolling..." : "Spinning reels...";
+
+        if (LightRPSlots.BonusPickOpen && LightRPSlots.BonusPickedIndex < 0)
+            return "Bonus game unlocked. Pick a mystery feature.";
+
+        if (LightRPSlots.BonusPickOpen && LightRPSlots.BonusPickedIndex >= 0)
+            return $"Bonus selected: {LightRPSlots.BonusRewardText}";
+
+        if (LightRPSlots.InFreeSpins && LightRPSlots.FreeSpinsLeft > 0 && LightRPSlots.StatusText == "Slots are already spinning.")
+            return "Free spin rolling...";
+
+        return LightRPSlots.StatusText;
+    }
+
+    int GetVisibleLastWin()
+    {
+        return VisualSpinActive ? 0 : LightRPSlots.LastWin;
+    }
+
+    IEnumerable<string> GetVisibleWinningLineClasses()
+    {
+        if (VisualSpinActive)
+            yield break;
+
+        foreach (var lineClass in GetWinningLineClasses())
+            yield return lineClass;
+    }
+
+    string GetBetClass(int bet)
+    {
+        var result = "bet-button";
+
+        if (SelectedBet == bet)
+            result += " bet-button-active";
+
+        return result;
+    }
+
+    bool ShouldShowFreeSpinSummary()
+    {
+        return IsOpen && FreeSpinSummaryAmount > 0 && RealTime.Now < FreeSpinSummaryUntil;
+    }
+
+    string GetMoney()
+    {
+        return Data == null ? "0" : Data.Money.ToString("N0");
+    }
+
+    void StartVisualSpin()
+    {
+        VisualSpinActive = true;
+        SpinVisualStartTime = RealTime.Now;
+
+        for (var i = 0; i < ReelStopTimes.Length; i++)
+            ReelStopTimes[i] = SpinVisualStartTime + BaseSpinVisualSeconds + (i * ReelStopDelay);
+    }
+
+    string GetReelClass(int reel)
+    {
+        var result = $"slots-reel reel-{reel}";
+
+        if (reel >= 0 && reel < LightRPSlots.ExpandingWildReels.Length && LightRPSlots.ExpandingWildReels[reel])
+            result += " reel-expanding-wild";
+
+        if (IsReelVisuallySpinning(reel))
+            result += " reel-spinning";
+        else if (IsReelBouncing(reel))
+            result += " reel-landed";
+
+        return result;
+    }
+
+    bool IsReelVisuallySpinning(int reel)
+    {
+        if (!VisualSpinActive)
+            return false;
+
+        return RealTime.Now < ReelStopTimes[reel];
+    }
+
+    bool IsReelBouncing(int reel)
+    {
+        if (!VisualSpinActive)
+            return false;
+
+        return RealTime.Now >= ReelStopTimes[reel] && RealTime.Now < ReelStopTimes[reel] + BounceSeconds;
+    }
+
+    bool IsSpinLocked()
+    {
+        return VisualSpinActive;
+    }
+
+    bool IsSpinButtonLocked()
+    {
+        return VisualSpinActive || LightRPSlots.BonusPickOpen;
+    }
+
+    string GetVisibleSymbolStyle(int reel, int row)
+    {
+        var baseTop = row switch
+        {
+            0 => 20f,
+            1 => 140f,
+            _ => 260f
+        };
+
+        if (IsReelBouncing(reel))
+        {
+            var bounceElapsed = Math.Max(0f, RealTime.Now - ReelStopTimes[reel]);
+            var t = Math.Clamp(bounceElapsed / BounceSeconds, 0f, 1f);
+            var bounce = (float)Math.Sin((1f - t) * Math.PI) * 7f;
+
+            return $"top: {baseTop + bounce:0.0}px;";
+        }
+
+        return $"top: {baseTop:0.0}px;";
+    }
+
+    float GetReelVisualSpeed(int reel)
+    {
+        if (!VisualSpinActive)
+            return 0f;
+
+        var remaining = ReelStopTimes[reel] - RealTime.Now;
+        var baseSpeed = 760f + (reel * 55f);
+
+        if (remaining <= 0f)
+            return 0f;
+
+        if (remaining < 1.0f)
+        {
+            var t = Math.Clamp(remaining / 1.0f, 0f, 1f);
+            return 90f + ((baseSpeed - 90f) * t);
+        }
+
+        return baseSpeed;
+    }
+
+    IEnumerable<string> GetWinningLineClasses()
+    {
+        foreach (var line in LightRPSlots.WinLines)
+        {
+            if (line.StartsWith("Line 1", StringComparison.OrdinalIgnoreCase))
+                yield return "winning-line line-row-1";
+
+            if (line.StartsWith("Line 2", StringComparison.OrdinalIgnoreCase))
+                yield return "winning-line line-row-2";
+
+            if (line.StartsWith("Line 3", StringComparison.OrdinalIgnoreCase))
+                yield return "winning-line line-row-3";
+
+            if (line.StartsWith("V Line", StringComparison.OrdinalIgnoreCase))
+            {
+                yield return "winning-line-segment v-seg-0";
+                yield return "winning-line-segment v-seg-1";
+                yield return "winning-line-segment v-seg-2";
+                yield return "winning-line-segment v-seg-3";
+            }
+
+            if (line.StartsWith("Λ Line", StringComparison.OrdinalIgnoreCase))
+            {
+                yield return "winning-line-segment lambda-seg-0";
+                yield return "winning-line-segment lambda-seg-1";
+                yield return "winning-line-segment lambda-seg-2";
+                yield return "winning-line-segment lambda-seg-3";
+            }
+        }
+    }
+
+    string GetSpinSymbol(int reel, int row)
+    {
+        var speed = GetReelVisualSpeed(reel);
+        var elapsed = Math.Max(0f, RealTime.Now - SpinVisualStartTime);
+        var step = (int)Math.Floor(elapsed * (speed / 75f));
+
+        if (CanVisualScatterShowOnReel(reel))
+        {
+            var scatterRow = Math.Abs((step + reel) % 3);
+            var scatterBeat = Math.Abs((step + (reel * 3)) % 14) == 0;
+
+            if (row == scatterRow && scatterBeat)
+                return ScatterSymbol;
+        }
+
+        var index = Math.Abs((step + (reel * 5) + (row * 2)) % DisplaySymbols.Length);
+        return DisplaySymbols[index];
+    }
+
+    bool CanVisualScatterShowOnReel(int reel)
+    {
+        return reel == 0 || reel == 2 || reel == 4;
+    }
+
+    string GetVisibleSymbol(int reel, int row)
+    {
+        if (IsStickyWild(reel, row))
+            return "⭐";
+
+        if (IsReelVisuallySpinning(reel))
+            return GetSpinSymbol(reel, row);
+
+        if (LightRPSlots.Grid == null || reel < 0 || reel >= LightRPSlots.Grid.Length)
+            return "⭐";
+
+        if (LightRPSlots.Grid[reel] == null || row < 0 || row >= LightRPSlots.Grid[reel].Length)
+            return "⭐";
+
+        return LightRPSlots.Grid[reel][row];
+    }
+
+    string GetSymbolCellStyle(int reel, int row)
+    {
+        var baseTop = row switch
+        {
+            0 => 20f,
+            1 => 140f,
+            _ => 260f
+        };
+
+        if (IsReelVisuallySpinning(reel))
+        {
+            var speed = GetReelVisualSpeed(reel);
+            var elapsed = Math.Max(0f, RealTime.Now - SpinVisualStartTime);
+            var pulse = (float)Math.Sin(elapsed * (speed / 26f));
+            var scale = 1.0f + (Math.Abs(pulse) * 0.010f);
+
+            return $"top: {baseTop:0.0}px; transform: scale({scale:0.000});";
+        }
+
+        if (IsReelBouncing(reel))
+        {
+            var bounceElapsed = Math.Max(0f, RealTime.Now - ReelStopTimes[reel]);
+            var t = Math.Clamp(bounceElapsed / BounceSeconds, 0f, 1f);
+            var bounceScale = 1.0f + ((float)Math.Sin((1f - t) * Math.PI) * 0.018f);
+
+            return $"top: {baseTop:0.0}px; transform: scale({bounceScale:0.000});";
+        }
+
+        return $"top: {baseTop:0.0}px;";
+    }
+
+    string GetSymbolCellClass(string symbol, int row, int reel)
+    {
+        var result = $"slot-symbol symbol-row-{row}";
+
+        var isWild = symbol.Contains("⭐");
+        var isScatter = symbol.Contains("🎰");
+
+        if (isWild)
+            result += " slot-wild";
+
+        if (isScatter)
+            result += " slot-scatter";
+
+        if (IsStickyWild(reel, row))
+            result += $" slot-sticky-wild sticky-power-{GetStickyWildPower(reel, row)}";
+
+        if (!VisualSpinActive && !LightRPSlots.InFreeSpins && (isWild || isScatter))
+            result += " slot-special-drop";
+
+        if (IsWinningCell(reel, row))
+            result += " slot-winning";
+
+        return result;
+    }
+
+    bool IsStickyWild(int reel, int row)
+    {
+        if (reel < 0 || reel >= LightRPSlots.StickyWildGrid.Length)
+            return false;
+
+        if (row < 0 || row >= LightRPSlots.StickyWildGrid[reel].Length)
+            return false;
+
+        return LightRPSlots.StickyWildGrid[reel][row];
+    }
+
+    int GetStickyWildPower(int reel, int row)
+    {
+        if (reel < 0 || reel >= LightRPSlots.StickyWildPowerGrid.Length)
+            return 0;
+
+        if (row < 0 || row >= LightRPSlots.StickyWildPowerGrid[reel].Length)
+            return 0;
+
+        return Math.Clamp(LightRPSlots.StickyWildPowerGrid[reel][row], 0, 3);
+    }
+
+    bool IsWinningCell(int reel, int row)
+    {
+        if (VisualSpinActive || LightRPSlots.LastWin <= 0)
+            return false;
+
+        foreach (var line in LightRPSlots.WinLines)
+        {
+            var count = GetWinSymbolCount(line);
+
+            if (count <= 0)
+                count = 5;
+
+            if (line.StartsWith("Line 1", StringComparison.OrdinalIgnoreCase) && row == 0 && reel < count)
+                return true;
+
+            if (line.StartsWith("Line 2", StringComparison.OrdinalIgnoreCase) && row == 1 && reel < count)
+                return true;
+
+            if (line.StartsWith("Line 3", StringComparison.OrdinalIgnoreCase) && row == 2 && reel < count)
+                return true;
+
+            if (line.StartsWith("V Line", StringComparison.OrdinalIgnoreCase))
+            {
+                var vRows = new[] { 0, 1, 2, 1, 0 };
+
+                if (reel >= 0 && reel < count && reel < vRows.Length && row == vRows[reel])
+                    return true;
+            }
+
+            if (line.StartsWith("Λ Line", StringComparison.OrdinalIgnoreCase))
+            {
+                var lambdaRows = new[] { 2, 1, 0, 1, 2 };
+
+                if (reel >= 0 && reel < count && reel < lambdaRows.Length && row == lambdaRows[reel])
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    int GetWinSymbolCount(string line)
+    {
+        var marker = line.IndexOf(":", StringComparison.OrdinalIgnoreCase);
+
+        if (marker < 0)
+            return 5;
+
+        var xMarker = line.IndexOf("x", marker, StringComparison.OrdinalIgnoreCase);
+
+        if (xMarker <= marker)
+            return 5;
+
+        var digits = "";
+
+        for (var i = marker + 1; i < xMarker; i++)
+        {
+            if (char.IsDigit(line[i]))
+                digits += line[i];
+        }
+
+        if (int.TryParse(digits, out var count))
+            return Math.Clamp(count, 1, 5);
+
+        return 5;
+    }
+}

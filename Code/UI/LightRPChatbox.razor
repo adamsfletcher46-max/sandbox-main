@@ -1,0 +1,981 @@
+﻿@namespace LightRP
+@using Sandbox;
+@using Sandbox.UI;
+@using System.Collections.Generic;
+@using System.Linq;
+@inherits PanelComponent
+
+<style>
+    LightRPChatbox {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	font-family: Helvetica;
+}
+
+LightRPChatbox root {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+LightRPChatbox .chat-wrapper {
+	position: absolute;
+	left: 24px;
+	bottom: 190px;
+	width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	opacity: 1;
+}
+
+LightRPChatbox .chat-wrapper.open {
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-wrapper.faded {
+	opacity: 0;
+	pointer-events: none;
+}
+
+LightRPChatbox .chat-history {
+	width: 560px;
+	max-height: 280px;
+	overflow-y: scroll;
+	overflow-x: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 6px;
+	padding-right: 6px;
+}
+
+        LightRPChatbox .chat-message {
+            background-color: rgba(0, 0, 0, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 7px;
+            padding: 9px 11px;
+            font-size: 17px;
+            font-weight: normal;
+            color: white;
+            flex-shrink: 0;
+            display: flex;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+}
+
+LightRPChatbox .chat-message.coinflip-message {
+	background-color: rgba(28, 20, 4, 0.84);
+	border: 1px solid rgba(255, 196, 48, 0.38);
+	box-shadow: 0 0 12px rgba(255, 196, 48, 0.10);
+}
+
+LightRPChatbox .chat-ooc {
+	color: #ff6666;
+	font-weight: 600;
+	text-shadow: none;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-coinflip {
+	color: #ffc430;
+	font-weight: bold;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-name {
+	color: #ffffff;
+	font-weight: 600;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-text {
+	color: rgba(255, 255, 255, 0.9);
+	font-weight: normal;
+}
+
+LightRPChatbox .chat-text.coinflip-text {
+	color: #ffd36a;
+	font-weight: bold;
+}
+
+LightRPChatbox .chat-input-panel {
+	width: 560px;
+	height: 50px;
+	display: flex;
+	align-items: center;
+	background-color: rgba(12, 12, 14, 0.97);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 8px;
+	padding: 7px;
+	box-shadow: 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+LightRPChatbox .chat-mode {
+	width: 84px;
+	height: 34px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	font-size: 15px;
+	font-weight: bold;
+	margin-right: 10px;
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-mode.local {
+	background-color: rgba(68, 255, 68, 0.16);
+	color: #44ff44;
+	border: 1px solid rgba(68, 255, 68, 0.35);
+}
+
+LightRPChatbox .chat-mode.ooc {
+	background-color: rgba(255, 68, 68, 0.16);
+	color: #ff4444;
+	border: 1px solid rgba(255, 68, 68, 0.35);
+}
+
+LightRPChatbox .chat-input {
+	flex: 1;
+	height: 36px;
+	background-color: transparent;
+	border: 0;
+	color: white;
+	font-size: 17px;
+	font-weight: bold;
+}
+
+
+LightRPChatbox .chat-message {
+	line-height: 22px;
+}
+
+LightRPChatbox .chat-avatar-inline {
+	width: 22px;
+	height: 22px;
+	min-width: 22px;
+	position: relative;
+	top: 3px;
+	margin-left: 5px;
+	margin-right: 6px;
+	border-radius: 4px;
+	background-size: cover;
+	background-position: center;
+	background-color: rgba(255, 255, 255, 0.10);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+}
+
+LightRPChatbox .chat-text {
+	line-height: 22px;
+	word-break: break-word;
+}
+
+
+LightRPChatbox .chat-staff {
+	color: #d8b24a;
+	font-weight: 600;
+	text-shadow: none;
+	margin-right: 6px;
+}
+
+LightRPChatbox .chat-mode.staff {
+	background-color: rgba(255, 190, 40, 0.22);
+	border: 1px solid rgba(255, 210, 80, 0.42);
+	color: #ffd34d;
+}
+
+LightRPChatbox .chat-message.staff-message {
+	border-color: rgba(216, 178, 74, 0.24);
+	background-color: rgba(38, 25, 3, 0.56);
+	box-shadow: 0 0 8px rgba(216, 178, 74, 0.06);
+}
+
+
+LightRPChatbox .chat-message.ooc-message {
+	border-color: rgba(255, 90, 90, 0.24);
+	background-color: rgba(42, 8, 8, 0.56);
+	box-shadow: 0 0 8px rgba(255, 90, 90, 0.06);
+}
+
+LightRPChatbox .chat-toolbar {
+	width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-filter-row {
+	width: 560px;
+	display: flex;
+	gap: 6px;
+	pointer-events: all;
+}
+
+LightRPChatbox .chat-filter {
+	height: 28px;
+	padding-left: 10px;
+	padding-right: 10px;
+	border-radius: 7px;
+	background-color: rgba(0, 0, 0, 0.72);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	color: rgba(255, 255, 255, 0.76);
+	font-size: 13px;
+	font-weight: 600;
+	align-items: center;
+	justify-content: center;
+}
+
+LightRPChatbox .chat-filter.active {
+	background-color: rgba(25, 180, 40, 0.32);
+	border: 1px solid rgba(70, 255, 90, 0.42);
+	color: #60ff70;
+}
+
+LightRPChatbox .chat-filter.staff-filter.active {
+	background-color: rgba(255, 190, 40, 0.22);
+	border: 1px solid rgba(255, 210, 80, 0.42);
+	color: #d8b24a;
+}
+
+LightRPChatbox .chat-filter.system-filter.active {
+	background-color: rgba(255, 196, 48, 0.18);
+	border: 1px solid rgba(255, 196, 48, 0.34);
+	color: #ffd36a;
+}
+
+LightRPChatbox .chat-filter.options-filter {
+	min-width: 34px;
+}
+
+LightRPChatbox .chat-options-panel {
+	width: 560px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	background-color: rgba(0, 0, 0, 0.56);
+	border: 1px solid rgba(255, 255, 255, 0.10);
+	border-radius: 7px;
+	padding: 6px;
+}
+
+LightRPChatbox .chat-option {
+	height: 28px;
+	padding-left: 10px;
+	padding-right: 10px;
+	border-radius: 6px;
+	background-color: rgba(255, 255, 255, 0.07);
+	border: 1px solid rgba(255, 255, 255, 0.10);
+	color: rgba(255, 255, 255, 0.76);
+	font-size: 13px;
+	font-weight: 600;
+	align-items: center;
+	justify-content: center;
+}
+
+LightRPChatbox .chat-option.enabled {
+	color: #60ff70;
+	border-color: rgba(70, 255, 90, 0.32);
+	background-color: rgba(25, 180, 40, 0.18);
+}
+
+LightRPChatbox .chat-search-panel {
+	width: 560px;
+	background-color: rgba(0, 0, 0, 0.60);
+	border: 1px solid rgba(255, 255, 255, 0.10);
+	border-radius: 7px;
+	padding: 6px;
+}
+
+LightRPChatbox .chat-search-input {
+	width: 100%;
+	background-color: transparent;
+	border: 0;
+	color: white;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+LightRPChatbox .chat-wrapper.compact .chat-message {
+	padding: 5px 8px;
+	font-size: 15px;
+}
+
+LightRPChatbox .chat-wrapper.compact .chat-avatar-inline {
+	width: 18px;
+	height: 18px;
+	min-width: 18px;
+	top: 2px;
+}
+</style>
+
+<root>
+	<div class="chat-wrapper @(IsOpen ? "open" : "") @(ShouldFade() ? "faded" : "") @(CompactMode ? "compact" : "")">
+
+		<div class="chat-history" style="@GetChatHistoryStyle()">
+			@foreach ( var msg in GetVisibleMessages() )
+			{
+                <div class="chat-message @(msg.IsCoinflip ? "coinflip-message" : "") @(msg.IsAdmin && StaffHighlight ? "staff-message" : "") @(msg.IsOOC ? "ooc-message" : "")">
+
+                    @if (!msg.IsCoinflip)
+                    {
+                        @if (msg.IsOOC)
+                        {
+                            <span class="chat-ooc">[OOC]</span>
+                        }
+
+                        @if (msg.IsAdmin)
+                        {
+                            <span class="chat-staff">[STAFF]</span>
+                        }
+
+                        @if (ShowAvatars)
+                        {
+                            <span class="chat-avatar-inline" style="@GetAvatarStyle(msg)"></span>
+                        }
+                        <span class="chat-name">@msg.Name:</span>
+                        <span class="chat-text">@msg.Text</span>
+                    }
+                    else
+                    {
+                        <span class="chat-text coinflip-text">@msg.Text</span>
+                    }
+                </div>
+			}
+		</div>
+
+		@if ( IsOpen )
+		{
+			<div class="chat-toolbar">
+				<div class="chat-filter-row">
+					<div class="chat-filter @(FilterMode == "all" ? "active" : "")" onclick="@(() => SetFilter("all"))">ALL (@GetFilterCount("all"))</div>
+					<div class="chat-filter @(FilterMode == "local" ? "active" : "")" onclick="@(() => SetFilter("local"))">LOCAL (@GetFilterCount("local"))</div>
+					<div class="chat-filter @(FilterMode == "ooc" ? "active" : "")" onclick="@(() => SetFilter("ooc"))">OOC (@GetFilterCount("ooc"))</div>
+
+					@if (CanUseStaffChat())
+					{
+						<div class="chat-filter staff-filter @(FilterMode == "staff" ? "active" : "")" onclick="@(() => SetFilter("staff"))">STAFF (@GetFilterCount("staff"))</div>
+					}
+
+					<div class="chat-filter system-filter @(FilterMode == "system" ? "active" : "")" onclick="@(() => SetFilter("system"))">SYSTEM (@GetFilterCount("system"))</div>
+
+					<div class="chat-filter options-filter @(ShowOptions ? "active" : "")" onclick="@ToggleOptions">⚙</div>
+				</div>
+
+				@if (ShowOptions)
+				{
+					<div class="chat-options-panel">
+						<div class="chat-option @(ShowAvatars ? "enabled" : "")" onclick="@ToggleAvatars">Avatars: @(ShowAvatars ? "On" : "Off")</div>
+						<div class="chat-option @(FadeChat ? "enabled" : "")" onclick="@ToggleFade">Fade: @(FadeChat ? "On" : "Off")</div>
+						<div class="chat-option @(CompactMode ? "enabled" : "")" onclick="@ToggleCompact">Compact: @(CompactMode ? "On" : "Off")</div>
+						<div class="chat-option @(StaffHighlight ? "enabled" : "")" onclick="@ToggleStaffHighlight">Staff Gold: @(StaffHighlight ? "On" : "Off")</div>
+						<div class="chat-option" onclick="@DecreaseHistoryHeight">Height -</div>
+						<div class="chat-option" onclick="@IncreaseHistoryHeight">Height +</div>
+					</div>
+				}
+
+				<div class="chat-search-panel">
+					<TextEntry class="chat-search-input" Text:bind="@SearchText" Placeholder="Search messages..." />
+				</div>
+			</div>
+
+			<div class="chat-input-panel">
+				<div class="chat-mode @GetModeClass()" onclick="@ToggleMode">
+					@GetModeText()
+				</div>
+
+				<LightRPChatTextEntry @ref="InputBox"
+									  class="chat-input"
+									  Text:bind="@InputText"
+									  Placeholder="Type your message..." />
+			</div>
+		}
+
+	</div>
+</root>
+
+@code
+{
+	public static LightRPChatbox Instance;
+
+	public bool IsOpen { get; set; } = false;
+	public string ChatMode { get; set; } = "local";
+	public string FilterMode { get; set; } = "all";
+	public string SearchText { get; set; } = "";
+	public bool ShowOptions { get; set; }
+	public bool ShowAvatars { get; set; } = true;
+	public bool FadeChat { get; set; } = true;
+	public bool CompactMode { get; set; }
+	public bool StaffHighlight { get; set; } = true;
+	public float ChatHistoryHeight { get; set; } = 280f;
+
+	bool IsOOC => ChatMode == "ooc";
+	bool IsStaffChat => ChatMode == "staff";
+
+	public string InputText { get; set; } = "";
+
+	public List<ChatMessage> Messages { get; set; } = new();
+
+	LightRPChatTextEntry InputBox;
+	int FocusAttempts;
+	TimeSince TimeSinceLastMessage;
+
+	protected override void OnStart()
+	{
+		Instance = this;
+		TimeSinceLastMessage = 999f;
+	}
+
+	protected override void OnUpdate()
+	{
+		// Stop the default S&Box chat overlay from also seeing the chat key.
+		// We use our own LightRP chat, so native chat/messagemode inputs must be consumed.
+		ClearNativeChatInputs();
+
+		if ( !IsOpen && Input.Keyboard.Pressed( "ENTER" ) )
+		{
+			ClearNativeChatInputs();
+			Open();
+			ClearNativeChatInputs();
+			return;
+		}
+
+		if ( !IsOpen )
+		{
+			StateHasChanged();
+			return;
+		}
+
+		if ( FocusAttempts > 0 )
+		{
+			SetupInputBox();
+			InputBox?.Focus();
+			FocusAttempts--;
+		}
+
+		if ( IsOpen )
+		{
+			Mouse.Visibility = MouseVisibility.Visible;
+			Input.AnalogLook = Angles.Zero;
+
+			// Keep these consumed while typing so nothing leaks to the sandbox/player UI.
+			ClearNativeChatInputs();
+			Input.Clear( "attack1" );
+			Input.Clear( "attack2" );
+			Input.Clear( "use" );
+			Input.Clear( "Score" );
+		}
+
+		StateHasChanged();
+	}
+
+	static void ClearNativeChatInputs()
+	{
+		// Different templates/builds use different action names for the native chat.
+		// Unknown action names are harmless.
+		Input.Clear( "chat" );
+		Input.Clear( "Chat" );
+		Input.Clear( "messagemode" );
+		Input.Clear( "messagemode2" );
+		Input.Clear( "MessageMode" );
+		Input.Clear( "MessageMode2" );
+		Input.Clear( "openchat" );
+		Input.Clear( "OpenChat" );
+		Input.Clear( "say" );
+		Input.Clear( "Say" );
+	}
+
+	void SetupInputBox()
+	{
+		if ( InputBox == null )
+			return;
+
+		InputBox.OnSubmit = SendMessage;
+		InputBox.OnToggleMode = ToggleMode;
+		InputBox.OnClose = Close;
+	}
+
+    void Open()
+    {
+        IsOpen = true;
+        ChatMode = "local";
+        InputText = "";
+        Mouse.Visibility = MouseVisibility.Visible;
+        Input.AnalogLook = Angles.Zero;
+
+        TimeSinceLastMessage = 0;
+        FocusAttempts = 10;
+
+        StateHasChanged();
+    }
+
+    void Close()
+    {
+        IsOpen = false;
+        InputText = "";
+        FocusAttempts = 0;
+        Mouse.Visibility = MouseVisibility.Hidden;
+
+        StateHasChanged();
+    }
+
+	void ToggleMode()
+	{
+		if ( ChatMode == "local" )
+		{
+			ChatMode = "ooc";
+		}
+		else if ( ChatMode == "ooc" && CanUseStaffChat() )
+		{
+			ChatMode = "staff";
+		}
+		else
+		{
+			ChatMode = "local";
+		}
+
+		TimeSinceLastMessage = 0;
+		FocusAttempts = 5;
+		StateHasChanged();
+	}
+
+	string GetModeClass()
+	{
+		return ChatMode switch
+		{
+			"staff" => "staff",
+			"ooc" => "ooc",
+			_ => "local"
+		};
+	}
+
+	string GetModeText()
+	{
+		return ChatMode switch
+		{
+			"staff" => "STAFF",
+			"ooc" => "OOC",
+			_ => "LOCAL"
+		};
+	}
+
+	bool CanUseStaffChat()
+	{
+		var localSteamId = Connection.Local?.SteamId.ToString() ?? "";
+
+		var data = Scene.GetAllComponents<LightRPData>()
+			.FirstOrDefault( x => x.IsRealPlayer && x.SteamId == localSteamId );
+
+		return data != null && data.AdminRank >= 3;
+	}
+
+	IEnumerable<ChatMessage> GetVisibleMessages()
+	{
+		IEnumerable<ChatMessage> query = Messages;
+
+		if ( FilterMode == "staff" )
+			query = query.Where( x => x.IsAdmin );
+		else if ( FilterMode == "ooc" )
+			query = query.Where( x => x.IsOOC );
+		else if ( FilterMode == "local" )
+			query = query.Where( x => !x.IsOOC && !x.IsAdmin && !x.IsCoinflip );
+		else if ( FilterMode == "system" )
+			query = query.Where( x => x.IsCoinflip );
+
+		if ( !string.IsNullOrWhiteSpace( SearchText ) )
+		{
+			var search = SearchText.Trim();
+
+			query = query.Where( x =>
+				(x.Name ?? "").Contains( search, System.StringComparison.OrdinalIgnoreCase )
+				|| (x.Text ?? "").Contains( search, System.StringComparison.OrdinalIgnoreCase )
+			);
+		}
+
+		return query;
+	}
+
+	int GetFilterCount( string mode )
+	{
+		if ( mode == "staff" )
+			return Messages.Count( x => x.IsAdmin );
+
+		if ( mode == "ooc" )
+			return Messages.Count( x => x.IsOOC );
+
+		if ( mode == "local" )
+			return Messages.Count( x => !x.IsOOC && !x.IsAdmin && !x.IsCoinflip );
+
+		if ( mode == "system" )
+			return Messages.Count( x => x.IsCoinflip );
+
+		return Messages.Count;
+	}
+
+	void SetFilter( string mode )
+	{
+		if ( mode == "staff" && !CanUseStaffChat() )
+			mode = "all";
+
+		FilterMode = string.IsNullOrWhiteSpace( mode ) ? "all" : mode;
+		TimeSinceLastMessage = 0;
+		FocusAttempts = 5;
+		StateHasChanged();
+	}
+
+	void ToggleOptions()
+	{
+		ShowOptions = !ShowOptions;
+		TimeSinceLastMessage = 0;
+		FocusAttempts = 5;
+		StateHasChanged();
+	}
+
+	void ToggleAvatars()
+	{
+		ShowAvatars = !ShowAvatars;
+		StateHasChanged();
+	}
+
+	void ToggleFade()
+	{
+		FadeChat = !FadeChat;
+		StateHasChanged();
+	}
+
+	void ToggleCompact()
+	{
+		CompactMode = !CompactMode;
+		StateHasChanged();
+	}
+
+	void ToggleStaffHighlight()
+	{
+		StaffHighlight = !StaffHighlight;
+		StateHasChanged();
+	}
+
+	void IncreaseHistoryHeight()
+	{
+		ChatHistoryHeight = (ChatHistoryHeight + 60f).Clamp( 180f, 520f );
+		StateHasChanged();
+	}
+
+	void DecreaseHistoryHeight()
+	{
+		ChatHistoryHeight = (ChatHistoryHeight - 60f).Clamp( 180f, 520f );
+		StateHasChanged();
+	}
+
+	string GetChatHistoryStyle()
+	{
+		return $"max-height: {ChatHistoryHeight}px;";
+	}
+
+	void SendMessage()
+	{
+		if ( string.IsNullOrWhiteSpace( InputText ) )
+		{
+			Close();
+			return;
+		}
+
+		var localSteamId = Connection.Local.SteamId.ToString();
+
+		var data = Scene.GetAllComponents<LightRPData>()
+			.FirstOrDefault( x => x.IsRealPlayer && x.SteamId == localSteamId );
+
+		if ( data == null )
+		{
+			Close();
+			return;
+		}
+
+		var message = InputText.Trim();
+
+		if ( HandleCommand( data, message ) )
+		{
+			InputText = "";
+			Close();
+			return;
+		}
+
+		if ( IsStaffChat )
+		{
+			if ( data.AdminRank < 3 )
+			{
+				AddCoinflipMessage( "Admin", "You are not allowed to use staff chat." );
+				InputText = "";
+				Close();
+				return;
+			}
+
+			LightRPChat.ReceiveStaffChatMessage(
+				data.SteamId,
+				data.PlayerName,
+				message
+			);
+		}
+		else
+		{
+			LightRPChat.ReceiveChatMessage(
+				data.SteamId,
+				data.PlayerName,
+				message,
+				IsOOC,
+				data.GameObject.WorldPosition
+			);
+		}
+
+		InputText = "";
+		Close();
+	}
+
+	bool HandleCommand( LightRPData data, string message )
+	{
+		if ( string.IsNullOrWhiteSpace( message ) )
+			return false;
+
+		var parts = message.Split( ' ', System.StringSplitOptions.RemoveEmptyEntries );
+
+		if ( parts.Length == 0 )
+			return false;
+
+		var command = parts[0].ToLowerInvariant();
+
+		if ( command == "/dropmoney" )
+		{
+			if ( parts.Length < 2 )
+			{
+				AddCoinflipMessage( "Money", "Usage: /dropmoney 5000" );
+				return true;
+			}
+
+			var amountText = parts[1]
+				.Replace( "$", "" )
+				.Replace( ",", "" )
+				.Trim();
+
+			if ( !int.TryParse( amountText, out var amount ) || amount <= 0 )
+			{
+				AddCoinflipMessage( "Money", "Usage: /dropmoney 5000" );
+				return true;
+			}
+
+			LightRPChat.TryDropMoney( data.SteamId, data.PlayerName, amount );
+			return true;
+		}
+
+        if (command == "/announce")
+        {
+            if (data.AdminRank < 3)
+            {
+                AddCoinflipMessage("Admin", "You are not allowed to use this command.");
+                return true;
+            }
+
+            if (parts.Length < 2)
+            {
+                AddCoinflipMessage("Admin", "Usage: /announce message");
+                return true;
+            }
+
+            var announcementMessage = string.Join(" ", parts.Skip(1));
+
+            LightRPChat.TrySendAnnouncement(
+                data.SteamId,
+                data.PlayerName,
+                announcementMessage
+            );
+
+            return true;
+        }
+
+        if (command == "/spawnprinter")
+        {
+            if (data.AdminRank < 3)
+            {
+                AddCoinflipMessage("Admin", "You are not allowed to use this command.");
+                return true;
+            }
+
+            if (parts.Length < 2)
+            {
+                AddCoinflipMessage("Admin", "Usage: /spawnprinter 1-4");
+                return true;
+            }
+
+            if (!int.TryParse(parts[1], out var printerId))
+            {
+                AddCoinflipMessage("Admin", "Usage: /spawnprinter 1-4");
+                return true;
+            }
+
+            printerId = printerId.Clamp(1, 4);
+
+            var player = Player.FindLocalPlayer();
+
+            if (player == null)
+                return true;
+
+            LightRPChat.TrySpawnPrinter(
+                data.SteamId,
+                printerId,
+                player.EyeTransform.Position,
+                player.EyeTransform.Rotation
+            );
+
+           // AddCoinflipMessage("Admin", $"Spawned printer {printerId}.");
+
+            return true;
+        }
+
+
+
+		if ( command != "/coinflip" )
+			return false;
+
+		if ( parts.Length >= 2 && parts[1].ToLowerInvariant() == "accept" )
+		{
+			LightRPChat.AcceptCoinflip( data.SteamId, data.PlayerName );
+			return true;
+		}
+
+		if ( parts.Length < 2 )
+		{
+			AddCoinflipMessage( "Coinflip", "Usage: /coinflip 5000" );
+			return true;
+		}
+
+		var coinflipAmountText = parts[1]
+			.Replace( "$", "" )
+			.Replace( ",", "" )
+			.Trim();
+
+		if ( !int.TryParse( coinflipAmountText, out var coinflipAmount ) || coinflipAmount <= 0 )
+		{
+			AddCoinflipMessage( "Coinflip", "Usage: /coinflip 5000" );
+			return true;
+		}
+
+		LightRPChat.TryStartCoinflip( data.SteamId, data.PlayerName, coinflipAmount );
+		return true;
+	}
+
+	bool ShouldFade()
+	{
+		return FadeChat && !IsOpen && TimeSinceLastMessage > 4f;
+	}
+
+	public static bool IsChatOpen()
+	{
+		return Instance != null && Instance.IsOpen;
+	}
+
+	public static void AddMessage( string name, string text, bool isOOC, string steamId = "", string avatarUrl = "" )
+	{
+		if ( Instance == null )
+			return;
+
+		Instance.Messages.Add( new ChatMessage
+		{
+			Name = name,
+			Text = text,
+			IsOOC = isOOC,
+			IsCoinflip = false,
+			SteamId = steamId ?? "",
+			AvatarUrl = Instance.ResolveAvatarUrl( steamId, avatarUrl )
+		} );
+
+		Instance.TrimMessages();
+		Instance.TimeSinceLastMessage = 0;
+		Instance.StateHasChanged();
+	}
+
+	public static void AddStaffMessage( string name, string text, string steamId = "", string avatarUrl = "" )
+	{
+		if ( Instance == null )
+			return;
+
+		Instance.Messages.Add( new ChatMessage
+		{
+			Name = name,
+			Text = text,
+			IsOOC = false,
+			IsAdmin = true,
+			IsCoinflip = false,
+			SteamId = steamId ?? "",
+			AvatarUrl = Instance.ResolveAvatarUrl( steamId, avatarUrl )
+		} );
+
+		Instance.TrimMessages();
+		Instance.TimeSinceLastMessage = 0;
+		Instance.StateHasChanged();
+	}
+
+	string ResolveAvatarUrl( string steamId, string avatarUrl )
+	{
+		if ( !string.IsNullOrWhiteSpace( avatarUrl ) )
+			return avatarUrl;
+
+		if ( !string.IsNullOrWhiteSpace( steamId ) )
+		{
+			var data = Scene.GetAllComponents<LightRPData>()
+				.FirstOrDefault( x => x.IsRealPlayer && x.SteamId == steamId );
+
+			if ( !string.IsNullOrWhiteSpace( data?.AvatarUrl ) )
+				return data.AvatarUrl;
+		}
+
+		return "https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg";
+	}
+
+	string GetAvatarStyle( ChatMessage msg )
+	{
+		var url = ResolveAvatarUrl( msg?.SteamId ?? "", msg?.AvatarUrl ?? "" );
+		return $"background-image: url('{url}');";
+	}
+
+	public static void AddCoinflipMessage( string name, string text )
+	{
+		if ( Instance == null )
+			return;
+
+		Instance.Messages.Add( new ChatMessage
+		{
+			Name = name,
+			Text = text,
+			IsOOC = false,
+			IsCoinflip = true
+		} );
+
+		Instance.TrimMessages();
+		Instance.TimeSinceLastMessage = 0;
+		Instance.StateHasChanged();
+	}
+
+	void TrimMessages()
+	{
+		while ( Messages.Count > 50 )
+		{
+			Messages.RemoveAt( 0 );
+		}
+	}
+
+	public class ChatMessage
+	{
+		public string Name { get; set; } = "";
+		public string Text { get; set; } = "";
+		public string SteamId { get; set; } = "";
+		public string AvatarUrl { get; set; } = "";
+		public bool IsOOC { get; set; }
+		public bool IsAdmin { get; set; }
+		public bool IsCoinflip { get; set; }
+	}
+}

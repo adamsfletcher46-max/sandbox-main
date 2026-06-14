@@ -1,0 +1,861 @@
+﻿@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System.Linq
+@using System.Collections.Generic
+@inherits PanelComponent
+
+@if (IsOpen)
+{
+    <root>
+        <div class="blackjack">
+            <div class="header">
+                <div>
+                    <div class="title">Blackjack</div>
+                    <div class="subtitle">$100 - $5,000 per hand</div>
+                </div>
+
+                <div class="balance">Wallet: $@GetMoney()</div>
+            </div>
+
+            <div class="status @(LightRPBlackjack.IsBusy ? "busy" : "")">@LightRPBlackjack.StatusText</div>
+
+            <div class="controls">
+                <span>1-5</span> Bet
+                <span>E</span> Deal / Hit
+                <span>R</span> Stand
+                <span>D</span> Double
+                <span>S</span> Split
+                <span>TAB</span> Close
+            </div>
+
+            <div class="bet-row">
+                <button class="@GetBetClass(100)" onclick="@SetBet100">
+                    <div class="bet-key">1</div>
+                    <div class="bet-value">$100</div>
+                    @if (SelectedBet == 100)
+                    {
+                        <div class="selected-tag">ACTIVE</div>
+                    }
+                </button>
+
+                <button class="@GetBetClass(500)" onclick="@SetBet500">
+                    <div class="bet-key">2</div>
+                    <div class="bet-value">$500</div>
+                    @if (SelectedBet == 500)
+                    {
+                        <div class="selected-tag">ACTIVE</div>
+                    }
+                </button>
+
+                <button class="@GetBetClass(1000)" onclick="@SetBet1000">
+                    <div class="bet-key">3</div>
+                    <div class="bet-value">$1000</div>
+                    @if (SelectedBet == 1000)
+                    {
+                        <div class="selected-tag">ACTIVE</div>
+                    }
+                </button>
+
+                <button class="@GetBetClass(2500)" onclick="@SetBet2500">
+                    <div class="bet-key">4</div>
+                    <div class="bet-value">$2500</div>
+                    @if (SelectedBet == 2500)
+                    {
+                        <div class="selected-tag">ACTIVE</div>
+                    }
+                </button>
+
+                <button class="@GetBetClass(5000)" onclick="@SetBet5000">
+                    <div class="bet-key">5</div>
+                    <div class="bet-value">$5000</div>
+                    @if (SelectedBet == 5000)
+                    {
+                        <div class="selected-tag">ACTIVE</div>
+                    }
+                </button>
+            </div>
+
+            <div class="mouse-buttons">
+                @if (!LightRPBlackjack.GameActive)
+                {
+                    <button class="action-button deal-button" onclick="@StartGame">Deal</button>
+                }
+                else
+                {
+                    <button class="action-button" onclick="@Hit">Hit</button>
+                    <button class="action-button" onclick="@Stand">Stand</button>
+                    <button class="action-button @(CanDouble() ? "" : "disabled")" onclick="@Double">Double</button>
+                    <button class="action-button @(CanSplit() ? "" : "disabled")" onclick="@Split">Split</button>
+                }
+            </div>
+
+            <div class="table @(LightRPBlackjack.HasSplit ? "split-mode" : "")">
+                <div class="hand-header">
+                    <div class="hand-title">Dealer</div>
+                    <div class="hand-value">Value: @GetDealerValueText()</div>
+                </div>
+
+                <div class="cards dealer-cards">
+                    @foreach (var item in GetDealerCardsForRender())
+                    {
+                        if (item.Hidden)
+                        {
+                            <img class="card deal-card" src="https://lightrp.co.uk/cards/1b.png" />
+                        }
+                        else
+                        {
+                            <img class="card deal-card" src="@GetCardUrl(item.Card)" />
+                        }
+                    }
+                </div>
+
+                <div class="divider"></div>
+
+                @if (LightRPBlackjack.HasSplit)
+                {
+                    <div class="split-hands">
+                        <div class="split-hand @(LightRPBlackjack.ActiveHandIndex == 0 ? "active-hand" : "")">
+                            <div class="hand-header">
+                                <div class="hand-title">Hand 1</div>
+                                <div class="hand-value">Value: @GetCardValue(LightRPBlackjack.PlayerCards)</div>
+                            </div>
+
+                            <div class="cards player-cards small-cards">
+                                @foreach (var card in LightRPBlackjack.PlayerCards)
+                                {
+                                    <img class="card deal-card" src="@GetCardUrl(card)" />
+                                }
+                            </div>
+                        </div>
+
+                        <div class="split-hand @(LightRPBlackjack.ActiveHandIndex == 1 ? "active-hand" : "")">
+                            <div class="hand-header">
+                                <div class="hand-title">Hand 2</div>
+                                <div class="hand-value">Value: @GetCardValue(LightRPBlackjack.PlayerCards2)</div>
+                            </div>
+
+                            <div class="cards player-cards small-cards">
+                                @foreach (var card in LightRPBlackjack.PlayerCards2)
+                                {
+                                    <img class="card deal-card" src="@GetCardUrl(card)" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="hand-header">
+                        <div class="hand-title">You</div>
+                        <div class="hand-value">Value: @GetPlayerValue()</div>
+                    </div>
+
+                    <div class="cards player-cards">
+                        @foreach (var card in LightRPBlackjack.PlayerCards)
+                        {
+                            <img class="card deal-card" src="@GetCardUrl(card)" />
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </root>
+}
+
+<style>
+    LightRPBlackjackMenu {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        font-family: Helvetica;
+    }
+
+        LightRPBlackjackMenu root {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: all;
+        }
+
+    .blackjack {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1080px;
+        height: 820px;
+        transform: translate(-540px, -410px);
+        background-color: rgba(14, 14, 16, 0.88);
+        border-radius: 18px;
+        padding: 30px;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        box-shadow: 0 0 44px rgba(0,0,0,0.85);
+        border: 1px solid rgba(255,255,255,0.12);
+        pointer-events: all;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .title {
+        font-size: 48px;
+        font-weight: bold;
+    }
+
+    .subtitle {
+        font-size: 18px;
+        color: rgba(255,255,255,0.65);
+        margin-top: 2px;
+    }
+
+    .balance {
+        font-size: 28px;
+        font-weight: bold;
+        color: white;
+        background-color: rgba(25,25,30,0.92);
+        border-radius: 12px;
+        padding: 12px 18px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .status {
+        background-color: rgba(25,25,30,0.94);
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.08);
+        transition: all 0.16s ease;
+    }
+
+        .status.busy {
+            background-color: rgba(42,42,48,0.96);
+            transform: scale(1.015);
+        }
+
+    .controls {
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        color: rgba(255,255,255,0.72);
+    }
+
+        .controls span {
+            background-color: rgba(255,255,255,0.14);
+            border-radius: 6px;
+            padding: 4px 10px;
+            margin-left: 9px;
+            margin-right: 5px;
+            color: white;
+        }
+
+    .bet-row {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .bet-option {
+        flex: 1;
+        height: 64px;
+        background-color: rgba(25,25,30,0.92);
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: white;
+        pointer-events: all;
+        position: relative;
+        transition: all 0.12s ease;
+    }
+
+        .bet-option:hover {
+            background-color: rgba(255,255,255,0.13);
+            transform: scale(1.025);
+        }
+
+    .bet-selected {
+        background-color: rgba(255,255,255,0.30);
+        border: 2px solid rgba(255,255,255,0.78);
+        box-shadow: 0 0 18px rgba(255,255,255,0.22);
+        transform: scale(1.045);
+    }
+
+    .bet-disabled {
+        opacity: 0.45;
+    }
+
+    .bet-key {
+        background-color: rgba(255,255,255,0.16);
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+    .bet-value {
+        font-size: 21px;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .selected-tag {
+        position: absolute;
+        right: 8px;
+        top: 6px;
+        font-size: 10px;
+        font-weight: bold;
+        color: white;
+        background-color: rgba(255,255,255,0.18);
+        border-radius: 5px;
+        padding: 2px 5px;
+    }
+
+    .mouse-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .action-button {
+        width: 160px;
+        height: 50px;
+        border: none;
+        border-radius: 9px;
+        background-color: rgba(255,255,255,0.12);
+        color: white;
+        font-size: 19px;
+        font-weight: bold;
+        pointer-events: all;
+        transition: all 0.12s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+        .action-button:hover {
+            background-color: rgba(255,255,255,0.22);
+            transform: scale(1.04);
+        }
+
+        .action-button.disabled {
+            opacity: 0.38;
+        }
+
+    .deal-button {
+        background-color: rgba(255,255,255,0.18);
+    }
+
+    .table {
+        flex: 1;
+        background-color: rgba(20,20,24,0.86);
+        border-radius: 18px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border: 1px solid rgba(255,255,255,0.10);
+        box-shadow: 0 0 22px rgba(0,0,0,0.35);
+    }
+
+    .hand-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .hand-title {
+        font-size: 27px;
+        font-weight: bold;
+    }
+
+    .hand-value {
+        font-size: 22px;
+        font-weight: bold;
+        color: white;
+        background-color: rgba(0,0,0,0.28);
+        border-radius: 8px;
+        padding: 8px 12px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .cards {
+        height: 150px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .card {
+        width: 96px;
+        height: 134px;
+        border-radius: 8px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+        transition: all 0.16s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-6px) scale(1.04);
+            box-shadow: 0 10px 22px rgba(0,0,0,0.75);
+        }
+
+    .divider {
+        height: 1px;
+        background-color: rgba(255,255,255,0.14);
+        margin: 3px 0;
+    }
+
+    .split-hands {
+        display: flex;
+        gap: 16px;
+        width: 100%;
+        flex: 1;
+    }
+
+    .split-hand {
+        flex: 1;
+        background-color: rgba(0,0,0,0.18);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .active-hand {
+        border: 2px solid rgba(255,255,255,0.55);
+        box-shadow: 0 0 18px rgba(255,255,255,0.16);
+    }
+
+    .small-cards .card {
+        width: 78px;
+        height: 109px;
+    }
+
+    .table.split-mode {
+        padding: 18px;
+        gap: 8px;
+    }
+
+        .table.split-mode .dealer-cards {
+            height: 118px;
+        }
+
+            .table.split-mode .dealer-cards .card {
+                width: 76px;
+                height: 106px;
+            }
+
+        .table.split-mode .divider {
+            margin: 1px 0;
+        }
+
+        .table.split-mode .split-hands {
+            gap: 12px;
+        }
+
+        .table.split-mode .split-hand {
+            padding: 10px;
+        }
+
+        .table.split-mode .small-cards {
+            height: 118px;
+        }
+
+            .table.split-mode .small-cards .card {
+                width: 76px;
+                height: 106px;
+            }
+
+        .table.split-mode .hand-title {
+            font-size: 23px;
+        }
+
+        .table.split-mode .hand-value {
+            font-size: 19px;
+            padding: 6px 10px;
+        }
+</style>
+
+@code
+{
+    bool IsOpen;
+    LightRPData Data;
+    public static bool IsBlackjackOpen { get; private set; }
+    int LastCloseRequestSerial;
+    int LastCasinoSwitchSerial;
+
+    int SelectedBet = 100;
+
+    protected override void OnStart()
+    {
+        IsOpen = false;
+        IsBlackjackOpen = false;
+    }
+
+    protected override void OnUpdate()
+    {
+        var localSteamId = Connection.Local?.SteamId.ToString();
+
+        Data = Scene.GetAllComponents<LightRPData>()
+            .FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+        if (IsOpen && LightRPUiCloseRequest.CurrentSerial != LastCloseRequestSerial)
+        {
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen && LightRPCasinoOpenRequest.CurrentSerial != LastCasinoSwitchSerial)
+        {
+            LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+
+            if (LightRPCasinoOpenRequest.LastRequestedGame != LightRPCasinoGame.Blackjack)
+            {
+                CloseFromTab();
+                StateHasChanged();
+                return;
+            }
+        }
+
+        if (LightRPCasinoOpenRequest.ConsumeOpenRequest(LightRPCasinoGame.Blackjack))
+        {
+            OpenFromInteraction();
+            StateHasChanged();
+            return;
+        }
+
+        IsBlackjackOpen = IsOpen;
+
+        if (IsOpen && ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame.Blackjack))
+        {
+            CloseFromTab();
+            StateHasChanged();
+            return;
+        }
+
+        if (IsOpen)
+        {
+            Mouse.Visibility = MouseVisibility.Visible;
+            Input.AnalogLook = Angles.Zero;
+
+            if (!LightRPBlackjack.GameActive && !LightRPBlackjack.IsBusy)
+            {
+                if (Input.Pressed("slot1")) SetBet(100);
+                if (Input.Pressed("slot2")) SetBet(500);
+                if (Input.Pressed("slot3")) SetBet(1000);
+                if (Input.Pressed("slot4")) SetBet(2500);
+                if (Input.Pressed("slot5")) SetBet(5000);
+            }
+
+            if (Input.Pressed("use") && !LightRPBlackjack.IsBusy)
+            {
+                if (!LightRPBlackjack.GameActive)
+                    StartGame();
+                else if (GetPlayerValue() < 21)
+                    Hit();
+
+                Input.Clear("use");
+            }
+
+            if (Input.Pressed("reload") && LightRPBlackjack.GameActive && !LightRPBlackjack.IsBusy)
+            {
+                Stand();
+                Input.Clear("reload");
+            }
+
+            if (Input.Pressed("run") && LightRPBlackjack.GameActive && !LightRPBlackjack.IsBusy)
+            {
+                Double();
+                Input.Clear("run");
+            }
+
+            if (Input.Pressed("walk") && LightRPBlackjack.GameActive && !LightRPBlackjack.IsBusy)
+            {
+                Split();
+                Input.Clear("walk");
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    bool ShouldAutoCloseFromCasinoPrompt(LightRPCasinoGame gameType)
+    {
+        return !LightRPCasinoPromptSystem.IsNearGame(gameType);
+    }
+
+    void Toggle()
+    {
+        IsOpen = !IsOpen;
+        IsBlackjackOpen = IsOpen;
+
+        if (IsOpen)
+        {
+            LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+            LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+
+            SelectedBet = 100;
+            LightRPBlackjack.ResetLocalState();
+            Mouse.Visibility = MouseVisibility.Visible;
+        }
+    }
+
+    void OpenFromInteraction()
+    {
+        if (IsOpen)
+            return;
+
+        IsOpen = true;
+        IsBlackjackOpen = true;
+        LastCasinoSwitchSerial = LightRPCasinoOpenRequest.CurrentSerial;
+        LastCloseRequestSerial = LightRPUiCloseRequest.CurrentSerial;
+
+        SelectedBet = 100;
+        LightRPBlackjack.ResetLocalState();
+        Mouse.Visibility = MouseVisibility.Visible;
+    }
+
+    void CloseFromTab()
+    {
+        IsOpen = false;
+        IsBlackjackOpen = false;
+
+        if (!LightRPMenu.IsLightRPMenuOpen &&
+            !LightRPBlackjackMenu.IsBlackjackOpen &&
+            !LightRPBaccaratMenu.IsBaccaratOpen &&
+            !LightRPRouletteMenu.IsRouletteOpen &&
+            !LightRPChatbox.IsChatOpen())
+        {
+            Mouse.Visibility = MouseVisibility.Hidden;
+        }
+    }
+
+    string GetBetClass(int bet)
+    {
+        var result = "bet-option";
+
+        if (SelectedBet == bet)
+            result += " bet-selected";
+
+        if (LightRPBlackjack.GameActive || LightRPBlackjack.IsBusy)
+            result += " bet-disabled";
+
+        return result;
+    }
+
+    void SetBet100() => SetBet(100);
+    void SetBet500() => SetBet(500);
+    void SetBet1000() => SetBet(1000);
+    void SetBet2500() => SetBet(2500);
+    void SetBet5000() => SetBet(5000);
+
+    void SetBet(int bet)
+    {
+        if (LightRPBlackjack.GameActive || LightRPBlackjack.IsBusy)
+            return;
+
+        SelectedBet = bet;
+        StateHasChanged();
+    }
+
+    void StartGame()
+    {
+        if (LightRPBlackjack.IsBusy)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPBlackjack>().FirstOrDefault();
+        if (manager == null || Data == null) return;
+
+        manager.StartGame(Data.SteamId, SelectedBet);
+    }
+
+    void Hit()
+    {
+        if (LightRPBlackjack.IsBusy)
+            return;
+
+        if (GetPlayerValue() >= 21)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPBlackjack>().FirstOrDefault();
+        if (manager == null || Data == null) return;
+
+        manager.Hit(Data.SteamId);
+    }
+
+    void Stand()
+    {
+        if (!LightRPBlackjack.GameActive || LightRPBlackjack.IsBusy)
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPBlackjack>().FirstOrDefault();
+        if (manager == null || Data == null) return;
+
+        manager.Stand(Data.SteamId);
+    }
+
+    void Double()
+    {
+        if (!CanDouble())
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPBlackjack>().FirstOrDefault();
+        if (manager == null || Data == null) return;
+
+        manager.Double(Data.SteamId);
+    }
+
+    void Split()
+    {
+        if (!CanSplit())
+            return;
+
+        var manager = Scene.GetAllComponents<LightRPBlackjack>().FirstOrDefault();
+        if (manager == null || Data == null) return;
+
+        manager.Split(Data.SteamId);
+    }
+
+    bool CanDouble()
+    {
+        if (!LightRPBlackjack.GameActive || LightRPBlackjack.IsBusy)
+            return false;
+
+        var hand = LightRPBlackjack.ActiveHandIndex == 1 ? LightRPBlackjack.PlayerCards2 : LightRPBlackjack.PlayerCards;
+        return hand.Count == 2 && Data != null && Data.Money >= LightRPBlackjack.CurrentBet;
+    }
+
+    bool CanSplit()
+    {
+        if (!LightRPBlackjack.GameActive || LightRPBlackjack.IsBusy || LightRPBlackjack.HasSplit)
+            return false;
+
+        if (LightRPBlackjack.PlayerCards.Count != 2 || Data == null)
+            return false;
+
+        return GetRankValue(LightRPBlackjack.PlayerCards[0]) == GetRankValue(LightRPBlackjack.PlayerCards[1])
+            && Data.Money >= LightRPBlackjack.CurrentBet;
+    }
+
+    int GetMoney()
+    {
+        return Data?.Money ?? 0;
+    }
+
+    string GetDealerValueText()
+    {
+        if (LightRPBlackjack.DealerCards.Count == 0)
+            return "0";
+
+        if (LightRPBlackjack.DealerHidden && LightRPBlackjack.DealerCards.Count > 0)
+            return GetCardValue(new List<string> { LightRPBlackjack.DealerCards[0] }) + " + ?";
+
+        return GetCardValue(LightRPBlackjack.DealerCards).ToString();
+    }
+
+    int GetPlayerValue()
+    {
+        if (LightRPBlackjack.HasSplit && LightRPBlackjack.ActiveHandIndex == 1)
+            return GetCardValue(LightRPBlackjack.PlayerCards2);
+
+        return GetCardValue(LightRPBlackjack.PlayerCards);
+    }
+
+    int GetRankValue(string card)
+    {
+        if (string.IsNullOrWhiteSpace(card))
+            return 0;
+
+        var rank = card.Trim().ToUpperInvariant()[0].ToString();
+
+        if (rank == "A") return 11;
+        if (rank == "T" || rank == "J" || rank == "Q" || rank == "K") return 10;
+
+        if (int.TryParse(rank, out var value))
+            return value;
+
+        return 0;
+    }
+
+    int GetCardValue(IReadOnlyList<string> cards)
+    {
+        var total = 0;
+        var aces = 0;
+
+        foreach (var card in cards)
+        {
+            if (string.IsNullOrWhiteSpace(card))
+                continue;
+
+            var rank = card.Trim().ToUpperInvariant()[0].ToString();
+
+            if (rank == "A")
+            {
+                total += 11;
+                aces++;
+            }
+            else if (rank == "T" || rank == "J" || rank == "Q" || rank == "K")
+            {
+                total += 10;
+            }
+            else if (int.TryParse(rank, out var value))
+            {
+                total += value;
+            }
+        }
+
+        while (total > 21 && aces > 0)
+        {
+            total -= 10;
+            aces--;
+        }
+
+        return total;
+    }
+
+    IEnumerable<CardRenderItem> GetDealerCardsForRender()
+    {
+        for (int i = 0; i < LightRPBlackjack.DealerCards.Count; i++)
+        {
+            yield return new CardRenderItem
+            {
+                Card = LightRPBlackjack.DealerCards[i],
+                Hidden = i == 1 && LightRPBlackjack.DealerHidden
+            };
+        }
+    }
+
+    string GetCardUrl(string card)
+    {
+        if (string.IsNullOrWhiteSpace(card))
+            return "https://lightrp.co.uk/cards/1b.png";
+
+        var fixedCard = card.Trim().ToLowerInvariant();
+
+        return $"https://lightrp.co.uk/cards/{fixedCard}.png";
+    }
+
+    struct CardRenderItem
+    {
+        public string Card;
+        public bool Hidden;
+    }
+}

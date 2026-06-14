@@ -1,0 +1,2300 @@
+﻿@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using System.Text.Json
+@inherits PanelComponent
+
+@if (IsOpen)
+{
+    <root>
+        @if (!string.IsNullOrWhiteSpace(AdminPopupMessage))
+        {
+            <div class="admin-popup">
+                @AdminPopupMessage
+            </div>
+        }
+
+
+        @if (ShowOtherReportPopup)
+        {
+            <div class="modal-backdrop">
+                <div class="report-popup">
+                    <h2>Report Player</h2>
+                    <span>Type the reason for the report below.</span>
+
+                    <TextEntry class="admin-input report-text-entry" Value:bind=@PlayerReportOtherReason Placeholder="Enter report reason here..." />
+
+                    <div class="report-popup-buttons">
+                        <button onclick="@SendOtherReportFromPopup">Send Report</button>
+                        <button class="danger" onclick="@CancelOtherReportPopup">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <button class="force-close-menu" onclick="@CloseMenuFromButton">TAB / Close</button>
+
+        <div class="menu-wrap">
+            <div class="sidebar">
+                <div class="brand">
+                    <span class="brand-icon">💡</span>
+                    <span>LightRP</span>
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-top">
+                        <div class="avatar" style="@($"background-image: url('{GetAvatarUrl(Data)}');")"></div>
+
+                        <div class="profile-text">
+                            <div class="profile-name">@(Data?.PlayerName ?? "Player")</div>
+
+                            <div class="profile-line">
+                                <span class="@GetJobClass(Data?.Job ?? "Citizen")">@(Data?.Job ?? "Citizen")</span>
+                                @if (ShouldShowForumRank(Data))
+                                {
+                                    <span class="rank-pill" style="@($"color:{GetForumRankColor(Data)}")">@GetForumRankName(Data)</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-line">
+                        <span>Total Wealth</span>
+                        <b>@Money(GetTotalWealth(Data))</b>
+                    </div>
+
+                    <div class="stat-line">
+                        <span>Wallet</span>
+                        <b>@Money(Data?.Money ?? 0)</b>
+                    </div>
+
+                    <div class="stat-line">
+                        <span>Bank</span>
+                        <b>@Money(Data?.BankMoney ?? 0)</b>
+                    </div>
+                </div>
+
+                <div class="nav-list">
+                    <button class="nav-btn @(ActiveTab == "Dashboard" ? "active" : "")" onclick="@ShowDashboard">
+                        <span class="nav-icon">🏠</span>
+                        Dashboard
+                    </button>
+
+                    <button class="nav-btn @(ActiveTab == "City" ? "active" : "")" onclick="@ShowCity">
+                        <span class="nav-icon">👥</span>
+                        Jobs & Players
+                    </button>
+
+                    <button class="nav-btn @(ActiveTab == "Governance" ? "active" : "")" onclick="@ShowGovernance">
+                        <span class="nav-icon">🏛️</span>
+                        Governance
+                    </button>
+
+                    <button class="nav-btn @(ActiveTab == "Market" ? "active" : "")" onclick="@ShowMarket">
+                        <span class="nav-icon">🛒</span>
+                        Market
+                    </button>
+
+                    <button class="nav-btn @(ActiveTab == "Inventory" ? "active" : "")" onclick="@ShowInventory">
+                        <span class="nav-icon">🎒</span>
+                        Inventory
+                    </button>
+
+                    <button class="nav-btn @(ActiveTab == "Rules" ? "active" : "")" onclick="@ShowRules">
+                        <span class="nav-icon">📋</span>
+                        Rules
+                    </button>
+
+                    @if (IsAdmin())
+                    {
+                        <button class="nav-btn admin @(ActiveTab == "Admin" ? "active" : "")" onclick="@ShowAdmin">
+                            <span class="nav-icon">🛡</span>
+                            Admin
+                        </button>
+                    }
+                </div>
+
+                <button class="discord-btn" onclick="@OpenDiscord">
+                    <img src="https://static.vecteezy.com/system/resources/thumbnails/018/930/718/small_2x/discord-logo-discord-icon-transparent-free-png.png" />
+                    <span>Join our Discord</span>
+                </button>
+
+                <div class="sidebar-footer">
+                    <span>LightRP</span>
+                    <span>v3.6</span>
+                </div>
+            </div>
+
+            <div class="main-shell">
+                @if (ActiveTab == "Dashboard")
+                {
+                    <div class="page-card dashboard-page">
+                        <div class="page-title-row">
+                            <div class="title-icon">🏠</div>
+
+                            <div class="title-copy">
+                                <div class="page-title">Dashboard</div>
+                                <div class="page-subtitle">Server news and active events</div>
+                            </div>
+                        </div>
+
+                        <div class="news-grid">
+                            <div class="news-card large">
+                                <span>Server News</span>
+                                <b>Welcome to LightRP</b>
+                                <p>The new city menu is live. Jobs, players, reports and staff tools are now cleaner and easier to use.</p>
+                            </div>
+
+                            <div class="news-card">
+                                <span>Event</span>
+                                <b>Mayor Elections</b>
+                                <p>City elections are coming soon. Campaign safely and keep roleplay clean.</p>
+                            </div>
+
+                            <div class="news-card">
+                                <span>Update</span>
+                                <b>Casino Expansion</b>
+                                <p>Blackjack, roulette and baccarat systems are being polished.</p>
+                            </div>
+
+                            <div class="news-card">
+                                <span>Reminder</span>
+                                <b>Read The Rules</b>
+                                <p>RDM, FailRP and metagaming will be handled by staff.</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (ActiveTab == "City")
+                {
+                    <div class="content-grid">
+                        <div class="jobs-panel panel">
+                            <div class="panel-title-row">
+                                <div class="title-icon">👥</div>
+
+                                <div class="title-copy">
+                                    <div class="panel-title">Jobs</div>
+                                    <div class="panel-subtitle">Choose your desired occupation</div>
+                                </div>
+                            </div>
+
+                            <div class="table jobs-table">
+                                <div class="table-head job-head">
+                                    <span>Job</span>
+                                    <span>Players</span>
+                                    <span>Salary</span>
+                                </div>
+
+                                @foreach (var job in Jobs)
+                                {
+                                    <button class="job-row @(Data?.Job == job.Name ? "selected" : "")" onclick="@(() => SetJob(job.Name))">
+                                        <span class="job-icon @job.IconClass">@job.Icon</span>
+
+                                        <span class="job-main">
+                                            <b class="@GetJobClass(job.Name)">@job.Name</b>
+                                            <small>@job.Description</small>
+                                        </span>
+
+                                        <span class="job-count">@GetJobCount(job.Name) / @job.MaxPlayersText</span>
+                                        <span class="job-salary">@Money(job.Salary)/min</span>
+                                    </button>
+                                }
+
+                                <div class="salary-note">
+                                    <span>i</span>
+                                    Salaries are paid every minute while on duty.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="players-panel panel">
+                            <div class="panel-title-row">
+                                <div class="title-icon">👥</div>
+
+                                <div class="title-copy">
+                                    <div class="panel-title">Players</div>
+                                    <div class="panel-subtitle">Online players on the server</div>
+                                </div>
+                            </div>
+
+                            <div class="table players-table">
+                                <div class="table-head players-head">
+                                    <span>Player</span>
+                                    <span>Rank</span>
+                                    <span>Job</span>
+                                    <span>Total Wealth</span>
+                                    <span>Ping</span>
+                                </div>
+
+                                @foreach (var player in GetPlayers())
+                                {
+                                    <button class="player-row @(SelectedPlayer?.SteamId == player.SteamId ? "selected" : "")" onclick="@(() => SelectPlayer(player))">
+                                        <span class="player-name-cell">
+                                            <span class="mini-avatar" style="@($"background-image: url('{GetAvatarUrl(player)}');")"></span>
+                                            <b>@player.PlayerName</b>
+                                        </span>
+
+                                        <span class="rank-cell">
+                                            @if (ShouldShowForumRank(player))
+                                            {
+                                                <span class="forum-rank" style="@($"color:{GetForumRankColor(player)}")">
+                                                    @GetForumRankName(player)
+                                                </span>
+                                            }
+                                        </span>
+
+                                        <span class="@GetJobClass(player.Job)">@player.Job</span>
+                                        <span class="wealth">@Money(GetTotalWealth(player))</span>
+
+                                        <span class="ping-cell">
+                                            <span class="ping-ms">@GetPing(player)ms</span>
+                                            <span class="signal-bars @GetSignalClass(player)">
+                                                <i></i>
+                                                <i></i>
+                                                <i></i>
+                                                <i></i>
+                                            </span>
+                                        </span>
+
+                                        <button class="build-access-button @(IsPlayerWhitelisted(player) ? "enabled" : "")" onclick="@(() => ToggleBuildAccess(player))" title="@GetBuildAccessTitle(player)">
+                                            🔨
+                                        </button>
+                                    </button>
+                                }
+
+                                <div class="table-footer">
+                                    <span>Showing @GetPlayers().Count() players</span>
+                                    <span class="pages"><b>1</b></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (ActiveTab == "Governance")
+                {
+                    <div class="content-grid">
+                        <div class="jobs-panel panel">
+                            <div class="panel-title-row">
+                                <div class="title-icon">🏛️</div>
+
+                                <div class="title-copy">
+                                    <div class="panel-title">Governance</div>
+                                    <div class="panel-subtitle">City elections and mayor systems</div>
+                                </div>
+                            </div>
+
+                            <div class="table governance-table">
+                                <div class="governance-election-card">
+                                    <div class="governance-election-top">
+                                        <div>
+                                            <span class="governance-label">Current Election</span>
+                                            <b>@(MayorVoteActive ? "Election Active" : "No Active Election")</b>
+                                            <small>@GetElectionSubtitle()</small>
+                                        </div>
+
+                                        <div class="governance-election-badge @(MayorVoteActive ? "active" : "")">
+                                            @(MayorVoteActive ? $"{MayorSecondsRemaining}s" : "IDLE")
+                                        </div>
+                                    </div>
+
+                                    <div class="governance-vote-actions">
+                                        <button class="governance-vote-button yes" onclick="@VoteMayorYes">
+                                            <span>Vote Yes</span>
+                                            <b>@MayorVotesYes</b>
+                                        </button>
+
+                                        <button class="governance-vote-button no" onclick="@VoteMayorNo">
+                                            <span>Vote No</span>
+                                            <b>@MayorVotesNo</b>
+                                        </button>
+                                    </div>
+
+                                    <button class="start-election-btn" onclick="@StartMayorElection">
+                                        <span class="apply-icon">🎩</span>
+                                        <span class="apply-copy">
+                                            <b>Apply For Mayor</b>
+                                            <small>Start a 30 second public election vote</small>
+                                        </span>
+                                        <span class="apply-arrow">→</span>
+                                    </button>
+
+                                    @if (!string.IsNullOrWhiteSpace(GovernmentStatus))
+                                    {
+                                        <div class="governance-status">@GovernmentStatus</div>
+                                    }
+                                </div>
+
+                                <div class="governance-info-row">
+                                    <div class="governance-info-card">
+                                        <span>Tax Rate</span>
+                                        <b>@MayorTaxRate%</b>
+                                        <small>City taxation level</small>
+                                    </div>
+
+                                    <div class="governance-info-card">
+                                        <span>Mayor Status</span>
+                                        <b>@GetMayorStatus()</b>
+                                        <small>@GetMayorName()</small>
+                                    </div>
+                                </div>
+                                <div class="treasury-card">
+                                    <div>
+                                        <span>Treasury Wallet</span>
+                                        <b>@FormatMoney(LightRPGovernmentTreasuryState.TreasuryMoney)</b>
+                                    </div>
+
+                                    <small>Collected from salary tax</small>
+                                </div>
+                                <div class="governance-laws-card">
+                                    <div class="laws-title-row">
+                                        <div>
+                                            <span>City Laws</span>
+                                            <b>Mayor Law Board</b>
+                                        </div>
+
+                                        <small>Up to 5 active laws</small>
+                                    </div>
+
+                                    <div class="law-list">
+                                        @foreach (var law in GetMayorLaws())
+                                        {
+                                            <div class="law-row">
+                                                <b>@law.Number</b>
+                                                <span>@law.Text</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="players-panel panel">
+                            <div class="panel-title-row">
+                                <div class="title-icon">🏢</div>
+
+                                <div class="title-copy">
+                                    <div class="panel-title">Mayor Controls</div>
+                                    <div class="panel-subtitle">Taxation, city laws and future mayor powers</div>
+                                </div>
+                            </div>
+
+                            @if (LocalPlayerIsMayor())
+                            {
+                                <div class="mayor-control-panel">
+                                    <div class="mayor-control-card">
+                                        <div class="mayor-control-title">
+                                            <b>Tax Rate</b>
+                                            <span>Set city tax between 0% and 50%</span>
+                                        </div>
+
+                                        <div class="tax-presets tax-presets-large">
+                                            <button class="@(MayorTaxInput == "0" ? "selected" : "")" onclick="@(() => SetTaxPreset(0))">0%</button>
+                                            <button class="@(MayorTaxInput == "5" ? "selected" : "")" onclick="@(() => SetTaxPreset(5))">5%</button>
+                                            <button class="@(MayorTaxInput == "10" ? "selected" : "")" onclick="@(() => SetTaxPreset(10))">10%</button>
+                                            <button class="@(MayorTaxInput == "15" ? "selected" : "")" onclick="@(() => SetTaxPreset(15))">15%</button>
+                                            <button class="@(MayorTaxInput == "20" ? "selected" : "")" onclick="@(() => SetTaxPreset(20))">20%</button>
+                                            <button class="@(MayorTaxInput == "25" ? "selected" : "")" onclick="@(() => SetTaxPreset(25))">25%</button>
+                                            <button class="@(MayorTaxInput == "30" ? "selected" : "")" onclick="@(() => SetTaxPreset(30))">30%</button>
+                                            <button class="@(MayorTaxInput == "40" ? "selected" : "")" onclick="@(() => SetTaxPreset(40))">40%</button>
+                                            <button class="@(MayorTaxInput == "50" ? "selected" : "")" onclick="@(() => SetTaxPreset(50))">50%</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mayor-control-card laws-editor-card">
+                                        <div class="mayor-control-title">
+                                            <b>City Laws</b>
+                                            <span>Add up to 5 laws, one law per line</span>
+                                        </div>
+
+                                        <div class="mayor-law-input-list">
+                                            <div class="mayor-law-input-row">
+                                                <b>01</b>
+                                                <TextEntry class="mayor-law-line-input" Value:bind=@MayorLawInput1 Placeholder="First city law" />
+                                            </div>
+
+                                            <div class="mayor-law-input-row">
+                                                <b>02</b>
+                                                <TextEntry class="mayor-law-line-input" Value:bind=@MayorLawInput2 Placeholder="Second city law" />
+                                            </div>
+
+                                            <div class="mayor-law-input-row">
+                                                <b>03</b>
+                                                <TextEntry class="mayor-law-line-input" Value:bind=@MayorLawInput3 Placeholder="Third city law" />
+                                            </div>
+
+                                            <div class="mayor-law-input-row">
+                                                <b>04</b>
+                                                <TextEntry class="mayor-law-line-input" Value:bind=@MayorLawInput4 Placeholder="Fourth city law" />
+                                            </div>
+
+                                            <div class="mayor-law-input-row">
+                                                <b>05</b>
+                                                <TextEntry class="mayor-law-line-input" Value:bind=@MayorLawInput5 Placeholder="Fifth city law" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button class="save-mayor-controls" onclick="@SaveMayorControls">
+                                        <span>💾</span>
+                                        <b>Save Mayor Controls</b>
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="empty-governance-panel">
+                                    <div class="empty-governance-card">
+                                        <b>Mayor Only</b>
+                                        <span>Only the elected mayor can edit taxation and city laws.</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+
+                
+@if (ActiveTab == "Market")
+                {
+                    <div class="page-card market-page">
+                        <div class="page-title-row">
+                            <div class="title-icon">🛒</div>
+
+                            <div class="title-copy">
+                                <div class="page-title">Market</div>
+                                <div class="page-subtitle">Buy printers, drugs and equipment</div>
+                            </div>
+                        </div>
+
+                        <div class="table inventory-list-table" style="max-height:680px; overflow-y:auto; padding:10px; border-radius:14px; background:rgba(4,8,16,.42);">
+
+<div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+    🖨️ Money Printers
+</div>
+
+@foreach (var item in GetMarketItemsForMenu().Where(x => GetMarketCategoryId(x) == "printers"))
+{
+    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+        <div class="inventory-list-name" style="width:50%; display:flex; align-items:center; gap:14px;">
+            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+            <div style="display:flex; flex-direction:column;">
+                <b>@item.Name</b>
+                <small>@item.Description</small>
+            </div>
+        </div>
+
+        <div style="width:18%;">
+            <b>@Money(item.Price)</b>
+        </div>
+
+        <div style="width:17%;">
+            @if (ShouldShowMarketStats(item))
+            {
+                <span>@Money(item.OutputAmount)/30s</span>
+            }
+            else
+            {
+                <span>@GetInventoryTypeLabel(item)</span>
+            }
+        </div>
+
+        <button class="printer-buy-button" style="width:15%; min-width:100px;" onclick="@(() => BuyMarketItem(item.ItemId))">
+            Buy
+        </button>
+    </div>
+}
+
+<div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+    🌿 Drugs
+</div>
+
+@foreach (var item in GetMarketItemsForMenu().Where(x => GetMarketCategoryId(x) == "drugs"))
+{
+    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+        <div class="inventory-list-name" style="width:50%; display:flex; align-items:center; gap:14px;">
+            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+            <div style="display:flex; flex-direction:column;">
+                <b>@item.Name</b>
+                <small>@item.Description</small>
+            </div>
+        </div>
+
+        <div style="width:18%;">
+            <b>@Money(item.Price)</b>
+        </div>
+
+        <div style="width:17%;">
+            @if (ShouldShowMarketStats(item))
+            {
+                <span>@Money(item.OutputAmount)/30s</span>
+            }
+            else
+            {
+                <span>@GetInventoryTypeLabel(item)</span>
+            }
+        </div>
+
+        <button class="printer-buy-button" style="width:15%; min-width:100px;" onclick="@(() => BuyMarketItem(item.ItemId))">
+            Buy
+        </button>
+    </div>
+}
+
+<div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+    📺 Media
+</div>
+
+@foreach (var item in GetMarketItemsForMenu().Where(x => GetMarketCategoryId(x) == "media"))
+{
+    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+        <div class="inventory-list-name" style="width:50%; display:flex; align-items:center; gap:14px;">
+            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+            <div style="display:flex; flex-direction:column;">
+                <b>@item.Name</b>
+                <small>@item.Description</small>
+            </div>
+        </div>
+
+        <div style="width:18%;">
+            <b>@Money(item.Price)</b>
+        </div>
+
+        <div style="width:17%;">
+            @if (ShouldShowMarketStats(item))
+            {
+                <span>@Money(item.OutputAmount)/30s</span>
+            }
+            else
+            {
+                <span>@GetInventoryTypeLabel(item)</span>
+            }
+        </div>
+
+        <button class="printer-buy-button" style="width:15%; min-width:100px;" onclick="@(() => BuyMarketItem(item.ItemId))">
+            Buy
+        </button>
+    </div>
+}
+
+@if (GetMarketItemsForMenu().Any(x => GetMarketCategoryId(x) == "job"))
+{
+    <div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+        💼 Job Items
+    </div>
+
+    @foreach (var item in GetMarketItemsForMenu().Where(x => GetMarketCategoryId(x) == "job"))
+    {
+        <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+            <div class="inventory-list-name" style="width:50%; display:flex; align-items:center; gap:14px;">
+                <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+                <div style="display:flex; flex-direction:column;">
+                    <b>@item.Name</b>
+                    <small>@item.Description</small>
+                </div>
+            </div>
+
+            <div style="width:18%;">
+                <b>@Money(item.Price)</b>
+            </div>
+
+            <div style="width:17%;">
+                <span>@GetMarketItemStatValue(item)</span>
+            </div>
+
+            <button class="printer-buy-button" style="width:15%; min-width:100px;" onclick="@(() => BuyMarketItem(item.ItemId))">
+                Buy
+            </button>
+        </div>
+    }
+}
+
+<div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+    📦 Other
+</div>
+
+@foreach (var item in GetMarketItemsForMenu().Where(x => GetMarketCategoryId(x) == "other"))
+{
+    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+        <div class="inventory-list-name" style="width:50%; display:flex; align-items:center; gap:14px;">
+            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+            <div style="display:flex; flex-direction:column;">
+                <b>@item.Name</b>
+                <small>@item.Description</small>
+            </div>
+        </div>
+
+        <div style="width:18%;">
+            <b>@Money(item.Price)</b>
+        </div>
+
+        <div style="width:17%;">
+            @if (ShouldShowMarketStats(item))
+            {
+                <span>@Money(item.OutputAmount)/30s</span>
+            }
+            else
+            {
+                <span>@GetInventoryTypeLabel(item)</span>
+            }
+        </div>
+
+        <button class="printer-buy-button" style="width:15%; min-width:100px;" onclick="@(() => BuyMarketItem(item.ItemId))">
+            Buy
+        </button>
+    </div>
+}
+
+                        </div>
+                    </div>
+                }
+@if (ActiveTab == "Inventory")
+                {
+                    <div class="page-card inventory-page">
+                        <div class="page-title-row">
+                            <div class="title-icon">🎒</div>
+
+                            <div class="title-copy">
+                                <div class="page-title">Inventory</div>
+                                <div class="page-subtitle">Spawn stored items into the world</div>
+                            </div>
+                        </div>
+
+                        @if (!GetInventoryItems().Any())
+                        {
+                            <div class="inventory-empty">
+                                <b>Your inventory is empty</b>
+                                <span>Buy printers from the market and they will appear here.</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table inventory-list-table" style="max-height: 680px; overflow-y: auto; padding: 10px; border-radius: 14px; background: rgba(4, 8, 16, 0.42);">
+                                <div class="table-head inventory-list-head" style="display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.035);">
+                                    <span style="width: 50%;">Item</span>
+                                    <span style="width: 13%;">Owned</span>
+                                    <span style="width: 22%;">Details</span>
+                                    <span style="width: 15%; text-align: center;">Action</span>
+                                </div>
+
+                                @if (GetInventoryItems().Any(x => GetMarketCategoryId(x) == "printers"))
+                                {
+                                    <div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+                                        🖨️ Money Printers
+                                    </div>
+
+                                    @foreach (var item in GetInventoryItems().Where(x => GetMarketCategoryId(x) == "printers"))
+                                    {
+                                    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+                                        <div class="inventory-list-name" style="width: 50%; display: flex; align-items: center; gap: 14px; min-width: 0;">
+                                            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+                                            <div class="inventory-list-copy" style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                                                <b style="font-size: 15px; color: white;">@item.Name</b>
+                                                <small style="font-size: 12px; color: rgba(255,255,255,0.68); white-space: normal;">@item.Description</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="inventory-list-owned" style="width: 13%;">
+                                            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 82px; padding: 7px 10px; border-radius: 999px; color: #37ff70; background: rgba(31, 255, 103, 0.10); border: 1px solid rgba(31, 255, 103, 0.26); font-weight: 800;">
+                                                Owned: @GetInventoryAmount(item.ItemId)
+                                            </span>
+                                        </div>
+
+                                        <div class="inventory-list-stats" style="width: 22%; display: flex; flex-direction: column; gap: 4px;">
+                                            @if (ShouldShowInventoryStats(item))
+                                            {
+                                                <b style="color: white;">@Money(item.OutputAmount) / 30s</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@item.BreakEvenMinutes min ROI</small>
+                                            }
+                                            else
+                                            {
+                                                <b style="color: white;">@GetInventoryTypeLabel(item)</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@GetInventoryDetailText(item)</small>
+                                            }
+                                        </div>
+
+                                        <button class="printer-use-button inventory-list-spawn" style="width: 15%; min-width: 96px;" onclick="@(() => UseInventoryItem(item.ItemId))">
+                                            Spawn
+                                        </button>
+                                    </div>
+                                    }
+                                }
+
+                                @if (GetInventoryItems().Any(x => GetMarketCategoryId(x) == "drugs"))
+                                {
+                                    <div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+                                        🌿 Drugs
+                                    </div>
+
+                                    @foreach (var item in GetInventoryItems().Where(x => GetMarketCategoryId(x) == "drugs"))
+                                    {
+                                    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+                                        <div class="inventory-list-name" style="width: 50%; display: flex; align-items: center; gap: 14px; min-width: 0;">
+                                            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+                                            <div class="inventory-list-copy" style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                                                <b style="font-size: 15px; color: white;">@item.Name</b>
+                                                <small style="font-size: 12px; color: rgba(255,255,255,0.68); white-space: normal;">@item.Description</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="inventory-list-owned" style="width: 13%;">
+                                            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 82px; padding: 7px 10px; border-radius: 999px; color: #37ff70; background: rgba(31, 255, 103, 0.10); border: 1px solid rgba(31, 255, 103, 0.26); font-weight: 800;">
+                                                Owned: @GetInventoryAmount(item.ItemId)
+                                            </span>
+                                        </div>
+
+                                        <div class="inventory-list-stats" style="width: 22%; display: flex; flex-direction: column; gap: 4px;">
+                                            @if (ShouldShowInventoryStats(item))
+                                            {
+                                                <b style="color: white;">@Money(item.OutputAmount) / 30s</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@item.BreakEvenMinutes min ROI</small>
+                                            }
+                                            else
+                                            {
+                                                <b style="color: white;">@GetInventoryTypeLabel(item)</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@GetInventoryDetailText(item)</small>
+                                            }
+                                        </div>
+
+                                        <button class="printer-use-button inventory-list-spawn" style="width: 15%; min-width: 96px;" onclick="@(() => UseInventoryItem(item.ItemId))">
+                                            Spawn
+                                        </button>
+                                    </div>
+                                    }
+                                }
+
+                                @if (GetInventoryItems().Any(x => GetMarketCategoryId(x) == "media"))
+                                {
+                                    <div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+                                        📺 Media
+                                    </div>
+
+                                    @foreach (var item in GetInventoryItems().Where(x => GetMarketCategoryId(x) == "media"))
+                                    {
+                                    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+                                        <div class="inventory-list-name" style="width: 50%; display: flex; align-items: center; gap: 14px; min-width: 0;">
+                                            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+                                            <div class="inventory-list-copy" style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                                                <b style="font-size: 15px; color: white;">@item.Name</b>
+                                                <small style="font-size: 12px; color: rgba(255,255,255,0.68); white-space: normal;">@item.Description</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="inventory-list-owned" style="width: 13%;">
+                                            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 82px; padding: 7px 10px; border-radius: 999px; color: #37ff70; background: rgba(31, 255, 103, 0.10); border: 1px solid rgba(31, 255, 103, 0.26); font-weight: 800;">
+                                                Owned: @GetInventoryAmount(item.ItemId)
+                                            </span>
+                                        </div>
+
+                                        <div class="inventory-list-stats" style="width: 22%; display: flex; flex-direction: column; gap: 4px;">
+                                            @if (ShouldShowInventoryStats(item))
+                                            {
+                                                <b style="color: white;">@Money(item.OutputAmount) / 30s</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@item.BreakEvenMinutes min ROI</small>
+                                            }
+                                            else
+                                            {
+                                                <b style="color: white;">@GetInventoryTypeLabel(item)</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@GetInventoryDetailText(item)</small>
+                                            }
+                                        </div>
+
+                                        <button class="printer-use-button inventory-list-spawn" style="width: 15%; min-width: 96px;" onclick="@(() => UseInventoryItem(item.ItemId))">
+                                            Spawn
+                                        </button>
+                                    </div>
+                                    }
+                                }
+
+                                @if (GetInventoryItems().Any(x => GetMarketCategoryId(x) == "other"))
+                                {
+                                    <div style="margin:18px 0 12px 0;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;display:flex;align-items:center;min-height:44px;">
+                                        📦 Other
+                                    </div>
+
+                                    @foreach (var item in GetInventoryItems().Where(x => GetMarketCategoryId(x) == "other"))
+                                    {
+                                    <div class="inventory-list-row @item.RarityClass" style="@GetInventoryRowStyle(item)">
+                                        <div class="inventory-list-name" style="width: 50%; display: flex; align-items: center; gap: 14px; min-width: 0;">
+                                            <span class="printer-icon inventory-list-icon" style="@GetInventoryIconStyle(item)">@item.Icon</span>
+
+                                            <div class="inventory-list-copy" style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                                                <b style="font-size: 15px; color: white;">@item.Name</b>
+                                                <small style="font-size: 12px; color: rgba(255,255,255,0.68); white-space: normal;">@item.Description</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="inventory-list-owned" style="width: 13%;">
+                                            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 82px; padding: 7px 10px; border-radius: 999px; color: #37ff70; background: rgba(31, 255, 103, 0.10); border: 1px solid rgba(31, 255, 103, 0.26); font-weight: 800;">
+                                                Owned: @GetInventoryAmount(item.ItemId)
+                                            </span>
+                                        </div>
+
+                                        <div class="inventory-list-stats" style="width: 22%; display: flex; flex-direction: column; gap: 4px;">
+                                            @if (ShouldShowInventoryStats(item))
+                                            {
+                                                <b style="color: white;">@Money(item.OutputAmount) / 30s</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@item.BreakEvenMinutes min ROI</small>
+                                            }
+                                            else
+                                            {
+                                                <b style="color: white;">@GetInventoryTypeLabel(item)</b>
+                                                <small style="color: rgba(255,255,255,0.62);">@GetInventoryDetailText(item)</small>
+                                            }
+                                        </div>
+
+                                        <button class="printer-use-button inventory-list-spawn" style="width: 15%; min-width: 96px;" onclick="@(() => UseInventoryItem(item.ItemId))">
+                                            Spawn
+                                        </button>
+                                    </div>
+                                    }
+                                }
+
+                                <div class="table-footer" style="margin-top: 8px;">
+                                    <span>Showing @GetInventoryItems().Count() item types</span>
+                                    <span class="pages"><b>@LightRPInventorySystem.GetInventoryItemIds(Data).Count()</b> total items</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (ActiveTab == "Rules")
+                {
+                    <div class="page-card">
+                        <div class="page-title-row">
+                            <div class="title-icon">📋</div>
+
+                            <div class="title-copy">
+                                <div class="page-title">Rules</div>
+                                <div class="page-subtitle">Server rules and roleplay guidelines</div>
+                            </div>
+                        </div>
+
+                        <div class="rules-list">
+                            @foreach (var rule in Rules)
+                            {
+                                <div class="rule-card">
+                                    <b>@rule.Number</b>
+
+                                    <div>
+                                        <span>@rule.Title</span>
+                                        <small>@rule.Text</small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (ActiveTab == "Admin" && IsAdmin())
+                {
+                    <div class="page-card admin-page-fixed">
+                        <div class="page-title-row">
+                            <div class="title-icon">🛡</div>
+
+                            <div class="title-copy">
+                                <div class="page-title">Admin</div>
+                                <div class="page-subtitle">Staff player controls</div>
+                            </div>
+                        </div>
+
+                        <div class="admin-layout-fixed admin-layout-v36">
+                            <div class="admin-player-section admin-player-section-small">
+                                <div class="table admin-table-fixed">
+                                    <div class="table-head admin-head admin-head-small">
+                                        <span>Player</span>
+                                        <span>Job</span>
+                                    </div>
+
+                                    @foreach (var player in GetPlayers())
+                                    {
+                                        <button class="admin-player-row admin-player-row-small @(SelectedPlayer?.SteamId == player.SteamId ? "selected" : "")" onclick="@(() => SelectPlayer(player))">
+                                            <span class="admin-player-name">
+                                                <span class="mini-avatar" style="@($"background-image: url('{GetAvatarUrl(player)}');")"></span>
+                                                <b>@player.PlayerName</b>
+                                            </span>
+
+                                            <span class="@GetJobClass(player.Job)">@player.Job</span>
+                                        </button>
+                                    }
+
+                                    <div class="table-footer">
+                                        <span>Managing @GetPlayers().Count() players</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="admin-control-section admin-control-wide">
+                                <div class="admin-target-card">
+                                    <div class="target-name">@(SelectedPlayer?.PlayerName ?? "Select a player")</div>
+                                    <div class="target-steam">Steam ID: @(SelectedPlayer?.SteamId ?? "None")</div>
+                                    <div class="target-money"><span>Wallet</span><b>@Money(SelectedPlayer?.Money ?? 0)</b></div>
+                                    <div class="target-money"><span>Bank</span><b>@Money(SelectedPlayer?.BankMoney ?? 0)</b></div>
+                                </div>
+
+                                <div class="admin-button-card">
+                                    <h3>Money</h3>
+
+                                    <TextEntry class="admin-input" Value:bind=@AdminAmountText Placeholder="Money amount, e.g. 1,000" />
+
+                                    <div class="admin-two-buttons">
+                                        <button onclick="@GiveWalletMoney">Give Wallet</button>
+                                        <button onclick="@TakeWalletMoney">Take Wallet</button>
+                                    </div>
+
+                                    <div class="admin-two-buttons">
+                                        <button onclick="@GiveBankMoney">Give Bank</button>
+                                        <button onclick="@TakeBankMoney">Take Bank</button>
+                                    </div>
+                                </div>
+
+                                <div class="admin-button-card">
+                                    <h3>Reason</h3>
+
+                                    <TextEntry class="admin-input" Value:bind=@AdminReason Placeholder="Reason for warn/kick/ban" />
+
+                                    <div class="admin-two-buttons">
+                                        <button onclick="@Warn">Warn</button>
+                                        <button onclick="@Kick">Kick</button>
+                                    </div>
+
+                                    <div class="admin-two-buttons">
+                                        <button class="danger" onclick="@BanOneHour">Ban 1 Hour</button>
+                                        <button class="danger" onclick="@BanPermanent">Perm Ban</button>
+                                    </div>
+                                </div>
+
+                                <div class="admin-button-card">
+                                    <h3>Movement</h3>
+
+                                    <div class="admin-two-buttons">
+                                        <button onclick="@TeleportTo">Goto</button>
+                                        <button onclick="@Bring">Bring</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="admin-reports-section">
+                                <div class="admin-button-card reports-card">
+                                    <h3>Open Reports</h3>
+
+                                    <div class="reports-scroll">
+                                        @if (OpenReports.Count == 0)
+                                        {
+                                            <div class="empty-reports">No open reports.</div>
+                                        }
+
+                                        @foreach (var report in OpenReports)
+                                        {
+                                            <button class="report-row @(SelectedReport?.Id == report.Id ? "selected" : "")" onclick="@(() => SelectReport(report))">
+                                                <b>@report.ReporterName</b>
+                                                <span>reported @report.TargetName</span>
+                                                <small>@report.Reason</small>
+                                            </button>
+                                        }
+                                    </div>
+
+                                    @if (SelectedReport != null)
+                                    {
+                                        <div class="selected-report-card">
+                                            <b>Report #@SelectedReport.Id</b>
+                                            <span>@SelectedReport.ReporterName → @SelectedReport.TargetName</span>
+                                            <small>@SelectedReport.Reason</small>
+
+                                            <div class="admin-two-buttons">
+                                                <button onclick="@BringReportReporter">Bring Reporter</button>
+                                                <button onclick="@BringReportTarget">Bring Target</button>
+                                            </div>
+
+                                            <div class="admin-two-buttons">
+                                                <button onclick="@BringReportBoth">Bring Both</button>
+                                                <button class="danger" onclick="@CloseSelectedReport">Close</button>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="inspector">
+                    <div class="inspector-avatar" style="@($"background-image: url('{GetAvatarUrl(GetInspectorPlayer())}');")"></div>
+                    <div class="inspector-name">@(GetInspectorPlayer()?.PlayerName ?? "No Player")</div>
+                    <div class="steam-id">Steam ID: @(GetInspectorPlayer()?.SteamId ?? "Unknown")</div>
+
+                    <div class="wealth-card">
+                        <span>Total Wealth</span>
+                        <b>@Money(GetTotalWealth(GetInspectorPlayer()))</b>
+
+                        <div class="wealth-split">
+                            <div>
+                                <span>Wallet</span>
+                                <b>@Money(GetInspectorPlayer()?.Money ?? 0)</b>
+                            </div>
+
+                            <div>
+                                <span>Bank</span>
+                                <b>@Money(GetInspectorPlayer()?.BankMoney ?? 0)</b>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions-card">
+                        <h3>Actions</h3>
+
+                        <button onclick="@CopySteamId">
+                            <span class="action-icon">📋</span>
+                            <b>Copy Steam ID</b>
+                        </button>
+
+                        <button onclick="@ViewProfile">
+                            <span class="action-icon">👤</span>
+                            <b>View Profile</b>
+                        </button>
+
+                        <button onclick="@MessagePlayer">
+                            <span class="action-icon">✉</span>
+                            <b>Message Player</b>
+                        </button>
+
+                        <button class="danger" onclick="@OpenReport">
+                            <span class="action-icon">⚠</span>
+                            <b>Report Player</b>
+                        </button>
+                    </div>
+
+                    @if (ShowReportBox)
+                    {
+                        <div class="report-card">
+                            <h3>Report</h3>
+
+                            <button onclick="@ReportRdm">RDM / Combat</button>
+                            <button onclick="@ReportFailRp">FailRP</button>
+
+                            <button onclick="@OpenOtherReportPopup">Other</button>
+                            <button onclick="@CloseReport">Cancel</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </root>
+}
+
+@code
+{
+    bool IsOpen;
+    bool WasTabDown;
+    float NextPingRefresh;
+    float NextReportsRefresh;
+    float PopupUntil;
+
+    public static bool IsLightRPMenuOpen { get; private set; }
+
+    string ActiveTab = "Dashboard";
+
+    LightRPData Data;
+    LightRPData SelectedPlayer;
+
+    bool ShowReportBox;
+    bool ShowOtherReportPopup;
+
+    string AdminAmountText = "1,000";
+    string AdminReason = "";
+    string PlayerReportOtherReason = "";
+    string AdminPopupMessage = "";
+
+    List<AdminReportInfo> OpenReports = new();
+    AdminReportInfo SelectedReport;
+
+    float NextGovernmentStateRefresh;
+    string MayorTaxInput = "5";
+    string MayorLawInput1 = "";
+    string MayorLawInput2 = "";
+    string MayorLawInput3 = "";
+    string MayorLawInput4 = "";
+    string MayorLawInput5 = "";
+
+    bool MayorVoteActive => LightRPGovernmentState.VoteActive;
+    string CurrentMayorCandidate => LightRPGovernmentState.CandidateName;
+    int MayorVotesYes => LightRPGovernmentState.VotesYes;
+    int MayorVotesNo => LightRPGovernmentState.VotesNo;
+    int MayorTaxRate => LightRPGovernmentState.TaxRate;
+    string MayorLawText => LightRPGovernmentState.Laws;
+    string GovernmentStatus => LightRPGovernmentState.LastStatus;
+    int MayorSecondsRemaining => LightRPGovernmentState.SecondsRemaining;
+
+    void StartMayorElection()
+    {
+        if (Data == null)
+            return;
+
+        LightRPGovernmentRpc.RequestStartMayorElection(
+            Data.SteamId,
+            Data.PlayerName
+        );
+    }
+
+    void VoteMayorYes()
+    {
+        if (Data == null)
+            return;
+
+        LightRPGovernmentRpc.RequestMayorVote(
+            Data.SteamId,
+            true
+        );
+    }
+
+    void VoteMayorNo()
+    {
+        if (Data == null)
+            return;
+
+        LightRPGovernmentRpc.RequestMayorVote(
+            Data.SteamId,
+            false
+        );
+    }
+
+    string GetElectionSubtitle()
+    {
+        if (MayorVoteActive)
+            return $"{CurrentMayorCandidate} is running for mayor.";
+
+        return "No active election.";
+    }
+
+    string GetMayorStatus()
+    {
+        if (!string.IsNullOrWhiteSpace(LightRPGovernmentState.MayorName) &&
+            LightRPGovernmentState.MayorName != "None")
+        {
+            return "In Office";
+        }
+
+        return GetJobCount("Mayor") > 0 ? "In Office" : "Vacant";
+    }
+
+    string GetMayorName()
+    {
+        if (!string.IsNullOrWhiteSpace(LightRPGovernmentState.MayorName) &&
+            LightRPGovernmentState.MayorName != "None")
+        {
+            return LightRPGovernmentState.MayorName;
+        }
+
+        var mayor = GetPlayers().FirstOrDefault(x => x.Job == "Mayor");
+        return mayor?.PlayerName ?? "No mayor elected";
+    }
+
+
+    void SyncMayorInputFields()
+    {
+        MayorTaxInput = MayorTaxRate.ToString();
+
+        MayorLawInput1 = "";
+        MayorLawInput2 = "";
+        MayorLawInput3 = "";
+        MayorLawInput4 = "";
+        MayorLawInput5 = "";
+
+        if (!string.IsNullOrWhiteSpace(MayorLawText) && MayorLawText != "No active laws.")
+        {
+            var laws = MayorLawText
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Take(5)
+                .ToArray();
+
+            if (laws.Length > 0) MayorLawInput1 = laws[0];
+            if (laws.Length > 1) MayorLawInput2 = laws[1];
+            if (laws.Length > 2) MayorLawInput3 = laws[2];
+            if (laws.Length > 3) MayorLawInput4 = laws[3];
+            if (laws.Length > 4) MayorLawInput5 = laws[4];
+        }
+    }
+
+    bool LocalPlayerIsMayor()
+    {
+        if (Data == null)
+            return false;
+
+        if (Data.Job == "Mayor")
+            return true;
+
+        return !string.IsNullOrWhiteSpace(LightRPGovernmentState.MayorSteamId)
+            && LightRPGovernmentState.MayorSteamId == Data.SteamId;
+    }
+
+    void SetTaxPreset(int tax)
+    {
+        MayorTaxInput = tax.ToString();
+    }
+
+    string BuildMayorLawsInput()
+    {
+        var laws = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(MayorLawInput1)) laws.Add(MayorLawInput1.Trim());
+        if (!string.IsNullOrWhiteSpace(MayorLawInput2)) laws.Add(MayorLawInput2.Trim());
+        if (!string.IsNullOrWhiteSpace(MayorLawInput3)) laws.Add(MayorLawInput3.Trim());
+        if (!string.IsNullOrWhiteSpace(MayorLawInput4)) laws.Add(MayorLawInput4.Trim());
+        if (!string.IsNullOrWhiteSpace(MayorLawInput5)) laws.Add(MayorLawInput5.Trim());
+
+        return string.Join("\n", laws.Take(5));
+    }
+
+    void CloseMenuAfterMayorSave()
+    {
+        ActiveTab = "Dashboard";
+        IsOpen = false;
+        IsLightRPMenuOpen = false;
+        Mouse.Visibility = MouseVisibility.Hidden;
+        Input.Clear("Score");
+        Input.Clear("attack1");
+        Input.Clear("attack2");
+        Input.Clear("use");
+    }
+
+    void SaveMayorControls()
+    {
+        if (Data == null)
+            return;
+
+        var taxText = (MayorTaxInput ?? "0").Replace("%", "").Trim();
+
+        if (!int.TryParse(taxText, out var taxRate))
+            taxRate = MayorTaxRate;
+
+        taxRate = taxRate.Clamp(0, 50);
+
+        LightRPGovernmentRpc.RequestMayorSettingsUpdate(
+            Data.SteamId,
+            taxRate,
+            BuildMayorLawsInput()
+        );
+
+        CloseMenuAfterMayorSave();
+    }
+
+    readonly List<MayorLawInfo> MayorLaws = new()
+    {
+        new("01", "No active city law has been set."),
+        new("02", "No active city law has been set."),
+        new("03", "No active city law has been set."),
+        new("04", "No active city law has been set."),
+        new("05", "No active city law has been set.")
+    };
+
+    IEnumerable<MayorLawInfo> GetMayorLaws()
+    {
+        if (!string.IsNullOrWhiteSpace(MayorLawText) && MayorLawText != "No active laws.")
+        {
+            return MayorLawText
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Take(5)
+                .Select((text, index) => new MayorLawInfo((index + 1).ToString("00"), text.Trim()));
+        }
+
+        return MayorLaws;
+    }
+
+readonly List<JobInfo> Jobs = new()
+    {
+        new("Citizen", 50, "Regular city resident", "👤", "grey", 0),
+        new("Thief", 60, "Steal and make money", "💰", "red", 10),
+        new("Gangster", 65, "Criminal roleplay", "♠", "red", 10),
+        new("Police Officer", 100, "Protect and serve", "🛡", "blue", 10),
+        new("Medic", 80, "Heal the injured", "+", "red", 6),
+        new("Gun Dealer", 75, "Sell weapons and ammo crates", "$", "grey", 2),
+        new("Mayor", 120, "Run the city", "🎩", "purple", 1)
+    };
+
+    readonly List<RuleInfo> Rules = new()
+    {
+        new("01", "No RDM", "Do not attack or kill players without a valid roleplay reason."),
+        new("02", "No FailRP", "Stay in character and do not ruin roleplay situations."),
+        new("03", "No Metagaming", "Do not use OOC, Discord, or stream info in roleplay."),
+        new("04", "Respect Staff", "Admins keep the server fair. Do not abuse reports or staff time."),
+        new("05", "Use Common Sense", "If it obviously ruins gameplay for others, do not do it.")
+    };
+
+    protected override void OnStart()
+    {
+        IsOpen = false;
+        IsLightRPMenuOpen = false;
+        NextPingRefresh = 0f;
+        NextReportsRefresh = 0f;
+        NextGovernmentStateRefresh = 0f;
+
+        LightRPGovernmentRpc.RequestState();
+    }
+
+    protected override void OnUpdate()
+    {
+        var localSteamId = Connection.Local?.SteamId.ToString();
+        Data = Scene.GetAllComponents<LightRPData>().FirstOrDefault(x => x.IsRealPlayer && x.SteamId == localSteamId);
+
+        UpdatePingEverySecond();
+        UpdateReportsEveryFewSeconds();
+        UpdateGovernmentStateEverySecond();
+
+        if (!string.IsNullOrWhiteSpace(AdminPopupMessage) && RealTime.Now >= PopupUntil)
+            AdminPopupMessage = "";
+
+        var tabDown = Input.Down("Score") || Input.Pressed("Score");
+
+        if (!LightRPChatbox.IsChatOpen() && tabDown && !WasTabDown)
+        {
+            if (IsOpen)
+            {
+                Toggle();
+            }
+            else if (IsAnyOtherLightRPWindowOpen())
+            {
+                LightRPUiCloseRequest.RequestClose();
+            }
+            else
+            {
+                Toggle();
+            }
+
+            Input.Clear("Score");
+        }
+
+        WasTabDown = tabDown;
+
+        if (IsOpen)
+        {
+            Mouse.Visibility = MouseVisibility.Visible;
+            Input.AnalogLook = Angles.Zero;
+            Input.AnalogLook = Angles.Zero;
+            Input.Clear("Score");
+            Input.Clear("attack1");
+            Input.Clear("attack2");
+            Input.Clear("use");
+        }
+
+        IsLightRPMenuOpen = IsOpen;
+        StateHasChanged();
+    }
+
+    bool IsAnyOtherLightRPWindowOpen()
+    {
+        return LightRPBlackjackMenu.IsBlackjackOpen
+            || LightRPBaccaratMenu.IsBaccaratOpen
+            || LightRPRouletteMenu.IsRouletteOpen
+            || LightRPSlotsMenu.IsSlotsOpen;
+    }
+
+    async void UpdateReportsEveryFewSeconds()
+    {
+        if (!IsOpen || ActiveTab != "Admin" || !IsAdmin())
+            return;
+
+        if (RealTime.Now < NextReportsRefresh)
+            return;
+
+        NextReportsRefresh = RealTime.Now + 4f;
+
+        try
+        {
+            var json = await Http.RequestStringAsync("https://lightrp.co.uk/admin_get_reports.php?status=open");
+            var response = System.Text.Json.JsonSerializer.Deserialize<ReportsResponse>(json);
+
+            if (response != null && response.success && response.reports != null)
+            {
+                OpenReports = response.reports;
+
+                if (SelectedReport != null && !OpenReports.Any(x => x.Id == SelectedReport.Id))
+                    SelectedReport = null;
+            }
+        }
+        catch (System.Exception e)
+        {
+            Log.Warning($"[LightRP Admin] Failed to refresh reports: {e.Message}");
+        }
+    }
+
+    void UpdatePingEverySecond()
+    {
+        if (RealTime.Now < NextPingRefresh)
+            return;
+
+        NextPingRefresh = RealTime.Now + 1f;
+
+        foreach (var p in GetPlayers())
+        {
+            var hash = System.Math.Abs((p.SteamId ?? p.PlayerName ?? "0").GetHashCode());
+            var wave = (int)(System.MathF.Abs(System.MathF.Sin(RealTime.Now + hash)) * 18f);
+
+            p.Ping = 22 + (hash % 45) + wave;
+        }
+    }
+
+
+    void UpdateGovernmentStateEverySecond()
+    {
+        if (RealTime.Now < NextGovernmentStateRefresh)
+            return;
+
+        NextGovernmentStateRefresh = RealTime.Now + 1f;
+
+        LightRPGovernmentRpc.RequestState();
+    }
+
+    void CloseMenuFromButton()
+    {
+        IsOpen = false;
+        IsLightRPMenuOpen = false;
+        Mouse.Visibility = MouseVisibility.Hidden;
+        Input.Clear("Score");
+    }
+
+    async void Toggle()
+    {
+        IsOpen = !IsOpen;
+        IsLightRPMenuOpen = IsOpen;
+
+        if (IsOpen)
+        {
+            Mouse.Visibility = MouseVisibility.Visible;
+
+            if (Data != null)
+                await LightRPAdminSystem.RefreshRank(Data);
+
+            if (SelectedPlayer == null)
+                SelectedPlayer = Data;
+
+            if (ActiveTab == "Admin" && !IsAdmin())
+                ActiveTab = "Dashboard";
+
+            if (IsAdmin())
+                UpdateReportsEveryFewSeconds();
+
+            SyncMayorInputFields();
+        }
+        else
+        {
+            Mouse.Visibility = MouseVisibility.Hidden;
+        }
+    }
+
+    void Popup(string message)
+    {
+        AdminPopupMessage = message;
+        PopupUntil = RealTime.Now + 4f;
+    }
+
+    int ParseAdminAmount()
+    {
+        var text = (AdminAmountText ?? "").Replace(",", "").Replace("$", "").Trim();
+
+        if (int.TryParse(text, out var amount))
+            return amount.Clamp(1, 1000000);
+
+        return 1000;
+    }
+
+    string GetAdminReason()
+    {
+        return string.IsNullOrWhiteSpace(AdminReason) ? "No reason given" : AdminReason.Trim();
+    }
+
+    IEnumerable<LightRPData> GetPlayers()
+    {
+        return Scene.GetAllComponents<LightRPData>()
+            .Where(x => x.IsRealPlayer)
+            .OrderByDescending(x => x.SteamId == Data?.SteamId)
+            .ThenBy(x => x.PlayerName);
+    }
+
+    int GetPing(LightRPData p) => p?.Ping > 0 ? p.Ping : 32;
+
+    string GetSignalClass(LightRPData p)
+    {
+        var ping = GetPing(p);
+
+        if (ping <= 35) return "signal-4";
+        if (ping <= 60) return "signal-3";
+        if (ping <= 90) return "signal-2";
+
+        return "signal-1";
+    }
+
+    int GetJobCount(string job)
+    {
+        return GetPlayers().Count(x => x.Job == job || (job == "Police Officer" && x.Job == "Police"));
+    }
+
+    int GetTotalWealth(LightRPData p) => p == null ? 0 : p.Money + p.BankMoney;
+
+    string Money(int amount) => "$" + amount.ToString("N0");
+
+    bool IsAdmin() => Data != null && Data.AdminRank >= 3;
+
+    LightRPData GetInspectorPlayer() => SelectedPlayer ?? Data;
+
+    string GetRankName(int rank)
+    {
+        return rank switch
+        {
+            7 => "Owner",
+            6 => "Manager",
+            5 => "Senior Admin",
+            4 => "Admin",
+            3 => "Moderator",
+            2 => "VIP",
+            _ => "Player"
+        };
+    }
+
+    string FormatMoney(int amount)
+    {
+        return "$" + amount.ToString("N0");
+    }
+
+
+    bool ShouldShowForumRank(LightRPData p)
+    {
+        return p != null && p.AdminRank >= 3 && !string.IsNullOrWhiteSpace(p.ForumRankName);
+    }
+
+    string GetForumRankName(LightRPData p)
+    {
+        return string.IsNullOrWhiteSpace(p?.ForumRankName)
+            ? GetRankName(p?.AdminRank ?? 1)
+            : p.ForumRankName;
+    }
+
+    string GetForumRankColor(LightRPData p)
+    {
+        return string.IsNullOrWhiteSpace(p?.ForumRankColor)
+            ? "#ffffff"
+            : p.ForumRankColor;
+    }
+
+
+    bool IsSelfPlayer(LightRPData target)
+    {
+        if (Data == null || target == null)
+            return false;
+
+        return Data.SteamId == target.SteamId;
+    }
+
+    string GetBuildAccessTitle(LightRPData target)
+    {
+        if (IsSelfPlayer(target))
+            return "You always have access to your own builds and doors";
+
+        return IsPlayerWhitelisted(target)
+            ? "Remove build/door access"
+            : "Give build/door access";
+    }
+
+    bool CanShowBuildAccessButton(LightRPData target)
+    {
+        return Data != null && target != null;
+    }
+
+    void ToggleBuildAccess(LightRPData target)
+    {
+        if (!CanShowBuildAccessButton(target))
+            return;
+
+        if (IsSelfPlayer(target))
+        {
+            Popup("You always have access to your own builds and doors.");
+            return;
+        }
+
+        var wasWhitelisted = IsPlayerWhitelisted(target);
+
+        var system = LightRPBuildAccessSystem.GetOrCreate();
+        system.ToggleWhitelist(Data.SteamId, target.SteamId);
+
+        Popup(wasWhitelisted
+            ? $"Removed {target.PlayerName} from your build access."
+            : $"Added {target.PlayerName} to your build access.");
+    }
+
+    bool IsPlayerWhitelisted(LightRPData target)
+    {
+        if (Data == null || target == null)
+            return false;
+
+        if (IsSelfPlayer(target))
+            return true;
+
+        return LightRPBuildAccessSystem.PlayerIsWhitelisted(Data.SteamId, target.SteamId);
+    }
+
+
+    string GetAvatarUrl(LightRPData p)
+    {
+        return !string.IsNullOrWhiteSpace(p?.AvatarUrl)
+            ? p.AvatarUrl
+            : "https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg";
+    }
+
+    string GetJobClass(string job)
+    {
+        return job switch
+        {
+            "Police" or "Police Officer" => "job-police",
+            "Medic" => "job-medic",
+            "Gangster" or "Thief" => "job-thief",
+            "Mayor" => "job-mayor",
+            _ => "job-citizen"
+        };
+    }
+
+    void SelectPlayer(LightRPData p)
+    {
+        SelectedPlayer = p;
+        ShowReportBox = false;
+    }
+
+    void SelectReport(AdminReportInfo report)
+    {
+        SelectedReport = report;
+    }
+
+    void ShowDashboard() => ActiveTab = "Dashboard";
+    void ShowCity() => ActiveTab = "City";
+    void ShowGovernance() => ActiveTab = "Governance";
+    void ShowMarket() => ActiveTab = "Market";
+    void ShowInventory() => ActiveTab = "Inventory";
+    void ShowRules() => ActiveTab = "Rules";
+
+    void ShowAdmin()
+    {
+        if (IsAdmin())
+            ActiveTab = "Admin";
+    }
+
+    void OpenDiscord() => Log.Info("[LightRP] Discord button clicked. Add URL opener here.");
+
+    void SetJob(string job)
+    {
+        if (Data == null)
+            return;
+
+        if (job == "Mayor")
+        {
+            ActiveTab = "Governance";
+            return;
+        }
+
+        LightRPJobRpc.RequestSetJob(Data.SteamId, job);
+    }
+
+
+
+    public sealed record MarketCategoryInfo(string Id, string Name, string Icon, string Description);
+
+    IEnumerable<MarketCategoryInfo> GetMarketCategories()
+    {
+        yield return new MarketCategoryInfo("printers", "Money Printers", "🖨️", "Passive income items with output and profit timing.");
+        yield return new MarketCategoryInfo("drugs", "Drugs", "🌿", "Seeds, growing equipment and weed processing.");
+        yield return new MarketCategoryInfo("media", "Media", "📺", "TVs and entertainment items.");
+        yield return new MarketCategoryInfo("job", "Job Items", "💼", "Items only available to your current job.");
+        yield return new MarketCategoryInfo("other", "Other", "📦", "Miscellaneous items.");
+    }
+
+    string GetMarketCategoryId(LightRPMarketItem item)
+    {
+        if (item == null)
+            return "other";
+
+        if (item.ItemId.StartsWith("money_printer_"))
+            return "printers";
+
+        if (item.ItemId == "weed_seed"
+            || item.ItemId == "plant_pot"
+            || item.ItemId == "drying_rack"
+            || item.ItemId == "weed_wet"
+            || item.ItemId == "weed_dried")
+            return "drugs";
+
+        if (item.ItemId == "youtube_tv")
+            return "media";
+
+        if (item.ItemId.StartsWith("job_")
+            || item.ItemId.Contains("_crate")
+            || item.ItemId.Contains("ammo_crate"))
+            return "job";
+
+        return "other";
+    }
+
+    bool ShouldShowMarketStats(LightRPMarketItem item)
+    {
+        return item != null
+            && item.ItemId.StartsWith("money_printer_")
+            && item.OutputAmount > 0
+            && item.BreakEvenMinutes > 0;
+    }
+
+    string GetMarketCategoryHeaderStyle(string categoryId)
+    {
+        var glow = categoryId switch
+        {
+            "printers" => "rgba(51, 255, 116, 0.16)",
+            "drugs" => "rgba(68, 255, 126, 0.14)",
+            "media" => "rgba(72, 174, 255, 0.15)",
+            "job" => "rgba(255,255,255,0.10)",
+            _ => "rgba(255,255,255,0.08)"
+        };
+
+        return $"display:flex; align-items:center; justify-content:space-between; padding:12px 14px; margin-bottom:8px; border-radius:14px; background:linear-gradient(90deg, {glow}, rgba(255,255,255,0.025)); border:1px solid rgba(255,255,255,0.10);";
+    }
+
+    string GetMarketRowStyle(LightRPMarketItem item)
+    {
+        var glow = item?.RarityClass switch
+        {
+            "diamond" => "rgba(46, 212, 255, 0.16)",
+            "gold" => "rgba(255, 194, 51, 0.18)",
+            "void" => "rgba(159, 90, 255, 0.20)",
+            "inferno" => "rgba(255, 92, 35, 0.20)",
+            _ => "rgba(255,255,255,0.07)"
+        };
+
+        return $"display:flex; align-items:center; gap:14px; min-height:86px; padding:12px 14px; border-radius:14px; background:linear-gradient(90deg, {glow}, rgba(255,255,255,0.025)); border:1px solid rgba(255,255,255,0.09);";
+    }
+
+    IEnumerable<LightRPMarketItem> GetMarketItemsForMenu()
+    {
+        var items = LightRPInventorySystem.MarketItems.ToList();
+
+        if (!items.Any(x => x.ItemId == "money_printer_inferno"))
+        {
+            items.Add(new LightRPMarketItem
+            {
+                ItemId = "money_printer_inferno",
+                Name = "Inferno Money Printer",
+                Description = "$1,000 every 30 seconds",
+                Price = 100000,
+                OutputAmount = 1000,
+                BreakEvenMinutes = 50,
+                TemplateObjectName = "MoneyPrinter_5",
+                Icon = "🔥",
+                RarityClass = "inferno"
+            });
+        }
+
+        if (!items.Any(x => x.ItemId == "youtube_tv"))
+        {
+            items.Add(new LightRPMarketItem
+            {
+                ItemId = "youtube_tv",
+                Name = "YouTube TV",
+                Description = "Spawn a TV that can play YouTube videos using the TV Remote tool.",
+                Price = 1500,
+                OutputAmount = 0,
+                BreakEvenMinutes = 0,
+                TemplateObjectName = "LightRP_YouTube_TV",
+                Icon = "📺",
+                RarityClass = "standard"
+            });
+        }
+
+        if (Data != null && Data.Job == "Gun Dealer")
+        {
+            AddGunDealerCrate(items, "job_gun_dealer_pistol_crate", "Pistol Crate", "10 Colt 1911 pistols.", 5000);
+            AddGunDealerCrate(items, "job_gun_dealer_m4a1_crate", "M4A1 Crate", "10 M4A1 rifles.", 18000);
+            AddGunDealerCrate(items, "job_gun_dealer_mp5_crate", "MP5 Crate", "10 MP5s.", 12500);
+            AddGunDealerCrate(items, "job_gun_dealer_shotgun_crate", "Shotgun Crate", "10 shotguns.", 15000);
+            AddGunDealerCrate(items, "job_gun_dealer_sniper_crate", "Sniper Crate", "10 sniper rifles.", 30000);
+            AddGunDealerCrate(items, "job_gun_dealer_rpg_crate", "RPG Crate", "10 RPGs.", 50000);
+            AddGunDealerCrate(items, "job_gun_dealer_grenade_crate", "Grenade Crate", "10 hand grenades.", 10000);
+            AddGunDealerCrate(items, "job_gun_dealer_pistol_ammo_crate", "Pistol Ammo Crate", "10 pistol ammo pickups.", 2500);
+        }
+
+        return items;
+    }
+
+    void AddGunDealerCrate(List<LightRPMarketItem> items, string itemId, string name, string description, int price)
+    {
+        if (items.Any(x => x.ItemId == itemId))
+            return;
+
+        items.Add(new LightRPMarketItem
+        {
+            ItemId = itemId,
+            Name = name,
+            Description = description,
+            Price = price,
+            OutputAmount = 0,
+            BreakEvenMinutes = 0,
+            TemplateObjectName = "",
+            Icon = "▣",
+            RarityClass = ""
+        });
+    }
+
+    string GetMarketItemStatLabel(LightRPMarketItem item)
+    {
+        return item.ItemId == "youtube_tv" ? "Type" : "Output";
+    }
+
+    string GetMarketItemStatValue(LightRPMarketItem item)
+    {
+        return item.ItemId == "youtube_tv" ? "Media" : $"{Money(item.OutputAmount)} / 30s";
+    }
+
+    string GetMarketItemSecondStatLabel(LightRPMarketItem item)
+    {
+        return item.ItemId == "youtube_tv" ? "Control" : "Profit";
+    }
+
+    string GetMarketItemSecondStatValue(LightRPMarketItem item)
+    {
+        return item.ItemId == "youtube_tv" ? "TV Remote" : $"{item.BreakEvenMinutes} min";
+    }
+
+    void BuyMarketItem(string itemId)
+    {
+        if (Data == null)
+            return;
+
+        if (itemId.StartsWith("job_gun_dealer_") && Data.Job != "Gun Dealer")
+        {
+            Popup("Only Gun Dealers can buy this item.");
+            return;
+        }
+
+        LightRPInventoryRpc.RequestBuyItem(Data.SteamId, itemId);
+    }
+
+    void UseInventoryItem(string itemId)
+    {
+        if (Data == null)
+            return;
+
+        LightRPInventoryRpc.RequestUseItem(Data.SteamId, itemId);
+    }
+
+    string GetInventoryRowStyle(LightRPMarketItem item)
+    {
+        var glow = item?.RarityClass switch
+        {
+            "diamond" => "rgba(46, 212, 255, 0.18)",
+            "gold" => "rgba(255, 194, 51, 0.20)",
+            "void" => "rgba(159, 90, 255, 0.22)",
+            "inferno" => "rgba(255, 92, 35, 0.20)",
+            _ => "rgba(255,255,255,0.08)"
+        };
+
+        return $"display:flex; align-items:center; gap:14px; min-height:82px; padding:12px 14px; margin-top:8px; border-radius:14px; background:linear-gradient(90deg, {glow}, rgba(255,255,255,0.025)); border:1px solid rgba(255,255,255,0.09);";
+    }
+
+    string GetInventoryIconStyle(LightRPMarketItem item)
+    {
+        var glow = item?.RarityClass switch
+        {
+            "diamond" => "rgba(46, 212, 255, 0.35)",
+            "gold" => "rgba(255, 194, 51, 0.35)",
+            "void" => "rgba(159, 90, 255, 0.38)",
+            "inferno" => "rgba(255, 92, 35, 0.38)",
+            _ => "rgba(255,255,255,0.18)"
+        };
+
+        return $"width:52px; height:52px; min-width:52px; display:flex; align-items:center; justify-content:center; border-radius:14px; background:rgba(255,255,255,0.10); box-shadow:0 0 18px {glow}; font-size:24px;";
+    }
+
+    bool ShouldShowInventoryStats(LightRPMarketItem item)
+    {
+        if (item == null)
+            return false;
+
+        return item.ItemId.StartsWith("money_printer_")
+            && item.OutputAmount > 0
+            && item.BreakEvenMinutes > 0;
+    }
+
+    string GetInventoryTypeLabel(LightRPMarketItem item)
+    {
+        if (item == null)
+            return "Item";
+
+        return item.ItemId switch
+        {
+            "youtube_tv" => "Media",
+            "weed_seed" => "Seed",
+            "plant_pot" => "Grow",
+            "drying_rack" => "Drying",
+            "weed_wet" => "Wet Weed",
+            "weed_dried" => "Dried Weed",
+            _ => "Item"
+        };
+    }
+
+    string GetInventoryDetailText(LightRPMarketItem item)
+    {
+        if (item == null)
+            return "Spawnable item";
+
+        return item.ItemId switch
+        {
+            "youtube_tv" => "Controlled with TV Remote",
+            "weed_seed" => "Plant inside a pot",
+            "plant_pot" => "Used for growing weed",
+            "drying_rack" => "Turns wet weed dry",
+            "weed_wet" => "Place on drying rack",
+            "weed_dried" => "Ready to sell/package",
+            _ => "Spawnable item"
+        };
+    }
+
+    IEnumerable<LightRPMarketItem> GetInventoryItems()
+    {
+        if (Data == null)
+            yield break;
+
+        foreach (var itemId in LightRPInventorySystem.GetInventoryItemIds(Data).Distinct())
+        {
+            var item = LightRPInventorySystem.FindItem(itemId);
+
+            if (item != null)
+                yield return item;
+        }
+    }
+
+    int GetInventoryAmount(string itemId)
+    {
+        if (Data == null)
+            return 0;
+
+        return LightRPInventorySystem.GetInventoryItemIds(Data).Count(x => x == itemId);
+    }
+
+    void CopySteamId()
+    {
+        var player = GetInspectorPlayer();
+
+        if (player == null || string.IsNullOrWhiteSpace(player.SteamId))
+        {
+            Popup("No player selected.");
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(player.SteamId);
+            Popup($"Copied Steam ID for {player.PlayerName}.");
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"[LightRP] Failed to copy Steam ID: {e.Message}");
+            Popup($"Steam ID: {player.SteamId}");
+        }
+    }
+
+    void ViewProfile()
+    {
+        var player = GetInspectorPlayer();
+
+        if (player == null || string.IsNullOrWhiteSpace(player.SteamId))
+        {
+            Popup("No player selected.");
+            return;
+        }
+
+        var url = $"https://steamcommunity.com/profiles/{player.SteamId}";
+
+        try
+        {
+            Clipboard.SetText(url);
+            Popup($"Steam profile link copied for {player.PlayerName}.");
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"[LightRP] Failed to copy Steam profile link: {e.Message}");
+            Popup(url);
+        }
+    }
+
+    void MessagePlayer() => Log.Info("[LightRP] Message player clicked.");
+
+    void OpenReport()
+    {
+        if (SelectedPlayer != null)
+            ShowReportBox = true;
+    }
+
+    void CloseReport()
+    {
+        ShowReportBox = false;
+        ShowOtherReportPopup = false;
+        PlayerReportOtherReason = "";
+    }
+
+    void ReportRdm() => SendReport("RDM / Combat");
+    void ReportFailRp() => SendReport("FailRP");
+
+    void OpenOtherReportPopup()
+    {
+        if (Data == null || GetInspectorPlayer() == null)
+            return;
+
+        ShowOtherReportPopup = true;
+        PlayerReportOtherReason = "";
+    }
+
+    void CancelOtherReportPopup()
+    {
+        ShowOtherReportPopup = false;
+        PlayerReportOtherReason = "";
+    }
+
+    void SendOtherReportFromPopup()
+    {
+        var reason = string.IsNullOrWhiteSpace(PlayerReportOtherReason)
+            ? "Other"
+            : PlayerReportOtherReason.Trim();
+
+        SendReport(reason);
+        ShowOtherReportPopup = false;
+        PlayerReportOtherReason = "";
+    }
+
+    void ReportOther() => OpenOtherReportPopup();
+
+    void SendReport(string reason)
+    {
+        if (Data == null || GetInspectorPlayer() == null)
+            return;
+
+        LightRPAdminSystem.ReportPlayer(
+            Data.SteamId,
+            Data.PlayerName,
+            GetInspectorPlayer().SteamId,
+            GetInspectorPlayer().PlayerName,
+            reason
+        );
+
+        Popup("Report sent.");
+        ShowReportBox = false;
+        ShowOtherReportPopup = false;
+        PlayerReportOtherReason = "";
+    }
+
+    void GiveWalletMoney()
+    {
+        if (Data == null || SelectedPlayer == null)
+            return;
+
+        var amount = ParseAdminAmount();
+        LightRPAdminSystem.GiveMoney(Data.SteamId, SelectedPlayer.SteamId, amount);
+        Popup($"Gave {Money(amount)} wallet money to {SelectedPlayer.PlayerName}.");
+    }
+
+    void TakeWalletMoney()
+    {
+        if (Data == null || SelectedPlayer == null)
+            return;
+
+        var amount = ParseAdminAmount();
+        LightRPAdminSystem.TakeMoney(Data.SteamId, SelectedPlayer.SteamId, amount);
+        Popup($"Took {Money(amount)} wallet money from {SelectedPlayer.PlayerName}.");
+    }
+
+    void GiveBankMoney()
+    {
+        if (SelectedPlayer == null)
+            return;
+
+        var amount = ParseAdminAmount();
+        SelectedPlayer.BankMoney = (SelectedPlayer.BankMoney + amount).Clamp(0, 999999999);
+        _ = WebAPI.SavePlayer(SelectedPlayer);
+        Popup($"Gave {Money(amount)} bank money to {SelectedPlayer.PlayerName}.");
+    }
+
+    void TakeBankMoney()
+    {
+        if (SelectedPlayer == null)
+            return;
+
+        var amount = ParseAdminAmount();
+        SelectedPlayer.BankMoney = System.Math.Max(0, SelectedPlayer.BankMoney - amount);
+        _ = WebAPI.SavePlayer(SelectedPlayer);
+        Popup($"Took {Money(amount)} bank money from {SelectedPlayer.PlayerName}.");
+    }
+
+    void Warn()
+    {
+        if (Data == null || SelectedPlayer == null)
+            return;
+
+        var reason = GetAdminReason();
+        LightRPAdminSystem.Warn(Data.SteamId, SelectedPlayer.SteamId, reason);
+        Popup($"Warned {SelectedPlayer.PlayerName}: {reason}");
+    }
+
+    void Kick()
+    {
+        if (Data == null || SelectedPlayer == null)
+            return;
+
+        var reason = GetAdminReason();
+        LightRPAdminSystem.Kick(Data.SteamId, SelectedPlayer.SteamId, reason);
+        Popup($"Kick sent for {SelectedPlayer.PlayerName}.");
+    }
+
+    void BanOneHour()
+    {
+        if (Data == null || SelectedPlayer == null)
+            return;
+
+        var reason = GetAdminReason();
+        LightRPAdminSystem.Ban(Data.SteamId, SelectedPlayer.SteamId, 60, reason);
+        Popup($"Banned {SelectedPlayer.PlayerName} for 1 hour.");
+    }
+
+    void BanPermanent()
+    {
+        if (Data == null || SelectedPlayer == null)
+            return;
+
+        var reason = GetAdminReason();
+        LightRPAdminSystem.Ban(Data.SteamId, SelectedPlayer.SteamId, 0, reason);
+        Popup($"Permanently banned {SelectedPlayer.PlayerName}.");
+    }
+
+    void TeleportTo()
+    {
+        if (Data != null && SelectedPlayer != null)
+            LightRPAdminSystem.TeleportToPlayer(Data.SteamId, SelectedPlayer.SteamId);
+    }
+
+    void Bring()
+    {
+        if (Data != null && SelectedPlayer != null)
+            LightRPAdminSystem.BringPlayer(Data.SteamId, SelectedPlayer.SteamId);
+    }
+
+    void BringReportReporter()
+    {
+        if (Data == null || SelectedReport == null)
+            return;
+
+        LightRPAdminSystem.BringPlayer(Data.SteamId, SelectedReport.ReporterSteamId);
+        Popup($"Brought {SelectedReport.ReporterName}.");
+    }
+
+    void BringReportTarget()
+    {
+        if (Data == null || SelectedReport == null)
+            return;
+
+        LightRPAdminSystem.BringPlayer(Data.SteamId, SelectedReport.TargetSteamId);
+        Popup($"Brought {SelectedReport.TargetName}.");
+    }
+
+    void BringReportBoth()
+    {
+        BringReportReporter();
+        BringReportTarget();
+    }
+
+    async void CloseSelectedReport()
+    {
+        if (Data == null || SelectedReport == null)
+            return;
+
+        try
+        {
+            var payload = new Dictionary<string, string>
+            {
+                { "report_id", SelectedReport.Id.ToString() },
+                { "admin_steam_id", Data.SteamId }
+            };
+
+            await Http.RequestStringAsync(
+                "https://lightrp.co.uk/admin_close_report.php",
+                "POST",
+                Http.CreateJsonContent(payload)
+            );
+
+            Popup($"Closed report #{SelectedReport.Id}.");
+            SelectedReport = null;
+            NextReportsRefresh = 0f;
+            UpdateReportsEveryFewSeconds();
+        }
+        catch (System.Exception e)
+        {
+            Log.Warning($"[LightRP Admin] Failed to close report: {e.Message}");
+            Popup("Failed to close report.");
+        }
+    }
+
+    record JobInfo(string Name, int Salary, string Description, string Icon, string IconClass, int MaxPlayers)
+    {
+        public string MaxPlayersText => MaxPlayers <= 0 ? "∞" : MaxPlayers.ToString();
+    }
+
+    record RuleInfo(string Number, string Title, string Text);
+
+    public class ReportsResponse
+    {
+        public bool success { get; set; }
+        public List<AdminReportInfo> reports { get; set; }
+    }
+
+    public class AdminReportInfo
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int Id { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reporter_steam_id")]
+        public string ReporterSteamId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reporter_name")]
+        public string ReporterName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("target_steam_id")]
+        public string TargetSteamId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("target_name")]
+        public string TargetName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reason")]
+        public string Reason { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string Status { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("created_at")]
+        public string CreatedAt { get; set; }
+    }
+
+    public class MayorLawInfo
+    {
+        public string Number { get; set; }
+        public string Text { get; set; }
+
+        public MayorLawInfo(string number, string text)
+        {
+            Number = number;
+            Text = text;
+        }
+    }
+
+}

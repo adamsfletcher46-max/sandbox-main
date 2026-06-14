@@ -1,0 +1,39 @@
+{
+  "Title": "LightRP",
+  "Type": "game",
+  "Org": "lightroleplay",
+  "Ident": "light-rp",
+  "Schema": 1,
+  "IncludeSourceFiles": true,
+  "Resources": "/fonts/*\n/UI/*.png\n/ui/*.png\n/ui/*\n/ui/weapons/melee/*",
+  "PackageReferences": [
+    "wiremod.wirelib"
+  ],
+  "EditorReferences": null,
+  "Mounts": [],
+  "IsStandaloneOnly": false,
+  "Metadata": {
+    "MaxPlayers": 32,
+    "MinPlayers": 1,
+    "TickRate": 50,
+    "GameNetworkType": "Multiplayer",
+    "MapSelect": "Unrestricted",
+    "MapList": [
+      "facepunch.flatgrass"
+    ],
+    "RankType": "None",
+    "PerMapRanking": false,
+    "LeaderboardType": "None",
+    "CsProjName": "",
+    "StartupScene": "scenes/Minimal.scene",
+    "ControlModes": {
+      "Keyboard": true,
+      "VR": false,
+      "Gamepad": true
+    },
+    "LaunchMode": "Launcher",
+    "MapStartupScene": "scenes/Minimal.scene",
+    "DedicatedServerStartupScene": "scenes/Minimal.scene",
+    "SystemScene": "scenes/system.scene"
+  }
+}

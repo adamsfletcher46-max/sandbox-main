@@ -1,0 +1,119 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@inherits PanelComponent
+
+@if (Printer != null)
+{
+    <root>
+        <div class="printer-shell">
+            <div class="printer-title">@Printer.GetPrinterName()</div>
+
+            <div class="printer-row">
+                <div class="printer-label">Stored</div>
+                <div class="printer-money">@Printer.GetStoredMoneyText()</div>
+            </div>
+
+            <div class="printer-row">
+                <div class="printer-label">Status</div>
+                <div class="printer-status">@Printer.GetStatusText()</div>
+            </div>
+
+            <div class="printer-bottom">Press E to collect</div>
+        </div>
+    </root>
+}
+
+<style>
+    LightRPMoneyPrinterPanel {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        font-family: Helvetica;
+    }
+
+    LightRPMoneyPrinterPanel root {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    LightRPMoneyPrinterPanel .printer-shell {
+        width: 100%;
+        height: 100%;
+        background-color: rgba(5, 8, 15, 0.96);
+        border-radius: 20px;
+        border: 2px solid rgba(255,255,255,0.12);
+        display: flex;
+        flex-direction: column;
+        padding: 24px 32px;
+        color: white;
+        box-shadow: 0 0 28px rgba(0,0,0,0.65);
+    }
+
+    LightRPMoneyPrinterPanel .printer-title {
+        font-size: 46px;
+        font-weight: 900;
+        margin-bottom: 18px;
+        white-space: nowrap;
+    }
+
+    LightRPMoneyPrinterPanel .printer-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        min-height: 54px;
+    }
+
+    LightRPMoneyPrinterPanel .printer-label {
+        font-size: 32px;
+        font-weight: 700;
+        color: rgba(255,255,255,0.75);
+        white-space: nowrap;
+    }
+
+    LightRPMoneyPrinterPanel .printer-money {
+        font-size: 42px;
+        font-weight: 900;
+        color: #44ff44;
+        white-space: nowrap;
+    }
+
+    LightRPMoneyPrinterPanel .printer-status {
+        font-size: 36px;
+        font-weight: 900;
+        color: #59a7ff;
+        white-space: nowrap;
+    }
+
+    LightRPMoneyPrinterPanel .printer-bottom {
+        margin-top: auto;
+        font-size: 28px;
+        font-weight: 900;
+        text-align: center;
+        padding-top: 10px;
+        white-space: nowrap;
+    }
+</style>
+
+@code
+{
+    [Property]
+    public LightRPMoneyPrinter Printer { get; set; }
+
+    protected override int BuildHash()
+    {
+        var hash = new HashCode();
+
+        hash.Add(Printer?.StoredMoney ?? 0);
+        hash.Add(Printer?.IsPrinting ?? false);
+
+        return hash.ToHashCode();
+    }
+
+    protected override void OnUpdate()
+    {
+        StateHasChanged();
+    }
+}

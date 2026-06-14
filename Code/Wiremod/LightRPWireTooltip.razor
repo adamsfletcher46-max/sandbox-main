@@ -1,0 +1,165 @@
+@namespace LightRP
+@using Sandbox
+@using Sandbox.UI
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@inherits PanelComponent
+
+<root>
+    @if (CurrentTool != null && CurrentTool.TooltipVisible)
+    {
+        <div class="wire-tooltip">
+            <div class="wire-content">
+                <div class="wire-title">@CurrentTool.TooltipTitle</div>
+
+                @if (CurrentTool.TooltipOutputs.Count > 0)
+                {
+                    <div class="wire-section">
+                        <span class="wire-label">Outputs:</span>
+
+                        @foreach (var output in CurrentTool.TooltipOutputs)
+                        {
+                            <span class="wire-value">@output</span>
+                        }
+                    </div>
+                }
+
+                @if (CurrentTool.TooltipInputs.Count > 0)
+                {
+                    <div class="wire-section">
+                        <span class="wire-label">Inputs:</span>
+
+                        @foreach (var input in CurrentTool.TooltipInputs)
+                        {
+                            <span class="wire-value">@input</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="wire-key">WIRE</div>
+        </div>
+    }
+</root>
+
+<style>
+    LightRPWireTooltip {
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+        LightRPWireTooltip root {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+        }
+
+    .wire-tooltip {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        margin-left: 24px;
+        margin-top: 20px;
+        min-width: 220px;
+        max-width: 330px;
+        padding: 8px 10px;
+        background-color: rgba(8, 8, 14, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 7px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: Poppins;
+    }
+
+    .wire-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .wire-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: white;
+        white-space: nowrap;
+    }
+
+    .wire-section {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .wire-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    .wire-value {
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(120, 255, 135, 0.95);
+    }
+
+    .wire-key {
+        min-width: 42px;
+        height: 28px;
+        padding: 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background-color: rgb(68, 73, 238);
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+    }
+</style>
+
+@code
+{
+    global::WireLinkTool CurrentTool;
+
+    protected override int BuildHash()
+    {
+        return HashCode.Combine(
+            CurrentTool?.TooltipVersion ?? 0,
+            CurrentTool?.TooltipVisible ?? false,
+            CurrentTool?.TooltipTitle ?? ""
+        );
+    }
+
+    protected override void OnUpdate()
+    {
+        var localPlayer = global::Player.FindLocalPlayer();
+
+        if (localPlayer == null)
+        {
+            CurrentTool = null;
+            StateHasChanged();
+            return;
+        }
+
+        var toolgun = localPlayer.GetWeapon<global::Toolgun>();
+
+        if (toolgun == null)
+        {
+            CurrentTool = null;
+            StateHasChanged();
+            return;
+        }
+
+        CurrentTool = toolgun.GetCurrentMode() as global::WireLinkTool;
+
+        StateHasChanged();
+    }
+}
